@@ -310,6 +310,7 @@ class CommandTests(unittest.TestCase):
             plan = json.loads(out)
             self.assertEqual(plan["inputs"]["a"], [{"path": "a.txt", "bytes": 5}])
             target = plan["targets"]["chat"]
+            self.assertEqual((target["url_env"], target["key_env"]), ("TF_TEST_URL", "TF_TEST_KEY"))
             self.assertEqual(
                 (target["host"], target["port"], target["missing"]), ("example.invalid", port, [])
             )

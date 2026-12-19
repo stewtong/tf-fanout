@@ -72,7 +72,7 @@ def request(model, url_var, key_var, prompt, usage=None):
             "POST", path, data, {"Content-Type": "application/json", "Authorization": "Bearer " + key}
         )
         response = conn.getresponse()
-        if response.status in TRANSIENT:
+        if 400 <= response.status <= 599:
             return f"http_{response.status}", None
         if response.status != 200:
             return "rejected", None

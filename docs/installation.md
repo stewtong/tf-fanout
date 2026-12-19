@@ -21,6 +21,8 @@ tf-fanout --help
 
 You should see `--goal`, `--job` and `--dry-run` in the help output. In a new shell, activate the environment again from the checkout with `. .venv/bin/activate`. After updating the checkout, rerun `python3 -m pip install .`.
 
+For a pinned install of v0.3.0, use the [release checkout](https://github.com/stewtong/tf-fanout/tree/v0.3.0) instead of the moving default branch. In a fresh directory, start with `git clone --branch v0.3.0 --depth 1 https://github.com/stewtong/tf-fanout.git` and follow the same virtual environment steps. On a Mac, check `python3 --version` in the shell that will create the environment. The system interpreter can be older than the one in your usual shell.
+
 ## Compare two failed evaluations
 
 This uses the same [two sample evaluations](../examples/evals/) as the quickstart. To try the installed command outside the checkout, create a new project next to it. Use a different directory name if `fanout-demo` already exists.
@@ -105,6 +107,8 @@ For your own project, install the same skill there and supply a project `tf-fano
 
 ## Add a fallback model
 
+For different services, start with [the cross-provider example](providers.md#approve-every-route-before-allowing-fallback). Use a distinct key variable per provider.
+
 Use the [two-model HTTPS template](../examples/fallback.toml) with an endpoint that serves both models. From `fanout-demo`, copy it under a new name so the working `flash` example stays intact.
 
 ```sh
@@ -139,4 +143,6 @@ The first model to pass handles the entire batch. A missing key, rejected login 
 | A variable is missing | Export the named variable for every eligible route. The CLI checks them before creating a run directory. |
 | `cannot check host resources` | Check the terminal error and `emergency-stop.json`. If the sandbox denied the check before the first probe, request approval for the specific live command. If dispatch may have started, [inspect the original run](reference.md#review-results-and-handle-interruptions) and avoid replaying it. |
 | `no verified route, no jobs dispatched` | Inspect `readiness.json`. Confirm the endpoint, model ID and access. A probe must return exactly `READY` apart from surrounding whitespace. |
+| `http_400` or `http_404` | Check the request format, model ID and full Chat Completions URL. The CLI stops on these probe errors. |
+| `http_401` or `http_403` | Verify the host, key variable name and account permissions. Never paste the key into a prompt. These errors also stop the probes. |
 | A job is on `HOLD` | Read its `.checks.json` file. Look for `timeout` or `invalid_evidence`. Repeated JSON keys fail the [response checks](reference.md#review-results-and-handle-interruptions). |

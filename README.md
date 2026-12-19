@@ -1,12 +1,30 @@
+<!-- register: developer guide | reader: coding agent users | consumed: GitHub and terminal -->
 # tf-fanout
 
-I built **tf-fanout** so I could use open-weight models on [Nebius Token Factory](https://docs.tokenfactory.nebius.com/quickstart) to read files in parallel. That leaves the model I’m working with in Codex or Claude Code free to compare the evidence and make the judgment calls.
+**Keep your frontier model in charge of the investigation. Give open-weight models the files to read in parallel.**
 
-It’s a Python CLI you can run from your terminal or through your coding agent. Give it one question for the batch and a set of files for each job. Workers can use a Chat Completions API or the Codex CLI. Each returns a JSON answer with quotes from its files. tf-fanout checks the quotes against those files and saves the answers for review.
+When an evaluation fails, I want to know what the model saw before I change the prompt. Reading a folder of retrieval logs can fill up my coding session before I even get to that question. I built tf-fanout so I could give each log to a worker and use my session in Codex or Claude Code to compare the evidence.
 
-When I’m debugging failed evaluations, I give each worker one log. My agent can then compare the findings and check the passages that matter without reading every log in full.
+```text
+     Codex or Claude Code
+             |
+         tf-fanout
+        /         \
+  Worker A       Worker B
+   Log A          Log B
+        \         /
+     Answers and quotes
+             |
+  tf-fanout checks the quotes
+             |
+ Your agent checks the answer
+```
 
-[Try the example](#quickstart) · [Install the CLI](docs/installation.md) · [Use Codex or Claude Code](#use-codex-or-claude-code) · [Bring your own models](docs/reference.md#use-your-own-models)
+You can also run the Python CLI directly. Each read-only job gets one to eight text files, up to 128,000 bytes in total. The CLI sends their full text to the selected model. It checks that the quotes match the files. You decide whether the evidence supports each answer.
+
+I use [Nebius Token Factory](https://docs.tokenfactory.nebius.com/quickstart). You can [configure another Chat Completions endpoint](docs/providers.md) or [run Codex CLI workers](docs/reference.md#use-your-own-models). The CLI has no third-party runtime dependencies.
+
+[Try two logs](#quickstart) · [Use your coding agent](#use-codex-or-claude-code) · [Choose a provider](docs/providers.md) · [Compare token use and time](benchmarks/matched.md)
 
 ## Quickstart
 
@@ -27,7 +45,7 @@ python3 -m tf_fanout --dry-run -j 2 \
   --job second examples/evals/run-b.txt
 ```
 
-A route names a model and how to reach it. The [included configuration](tf-fanout.toml) defines one route, `flash`, for DeepSeek V4.1 Flash 1017 on Nebius Token Factory over HTTPS. You can [use your own models](docs/reference.md#use-your-own-models) instead.
+A route names a model and how to reach it. The [included configuration](tf-fanout.toml) defines one route, `flash`, for DeepSeek V4.1 Flash 1017 on Nebius Token Factory over HTTPS. You can [choose another endpoint](docs/providers.md) instead.
 
 Each `--job` pairs a name with a file. Both workers get the same `--goal`, and `-j 2` sets the worker limit to two. The preview starts no workers. Look for these fields in the plan:
 
@@ -39,11 +57,11 @@ Each `--job` pairs a name with a file. Both workers get the same `--goal`, and `
 }
 ```
 
-The full plan also shows file sizes under `inputs` and route settings under `targets`. If neither variable is set, `targets.flash.missing` lists `TF_CHAT_URL` and `NEBIUS_API_KEY`.
+The full plan also shows file sizes under `inputs` and the URL and key variable names under `targets`. If neither variable is set, `targets.flash.missing` lists `TF_CHAT_URL` and `NEBIUS_API_KEY`.
 
 ### Run the workers
 
-Load a [Token Factory API key](https://docs.tokenfactory.nebius.com/quickstart) into the `NEBIUS_API_KEY` environment variable, for example from your secret manager. Before running the next block, check the [setup script](examples/token-factory.sh). It sets `TF_CHAT_URL` to `https://api.tokenfactory.nebius.com/v1/chat/completions`.
+Load a [Token Factory API key](https://docs.tokenfactory.nebius.com/quickstart) into the `NEBIUS_API_KEY` environment variable, for example from your secret manager. Before running the next block, check the [setup script](examples/token-factory.sh). It sets `TF_CHAT_URL` to the [Token Factory Chat Completions endpoint](docs/providers.md#choose-a-worker-endpoint).
 
 **The provider receives the full text of each assigned file.** These sample files are synthetic. A successful run makes three potentially billable requests. The CLI first asks the model to reply `READY` to check availability, then sends the two jobs.
 
@@ -70,6 +88,31 @@ Open `summary.json` in the `.tf-fanout/run-…` directory the CLI prints. `REVIE
 
 If a job failed a check or request (`HOLD`) or never ran (`NOT_STARTED`), [inspect the reason](docs/reference.md#review-results-and-handle-interruptions) before comparing the runs. If no summary appears, check the availability record in `readiness.json` or the [setup errors](docs/installation.md#troubleshooting).
 
+## Use Codex or Claude Code
+
+[Install the CLI](docs/installation.md) and [add the project skill](docs/installation.md#use-codex-or-claude-code) and start a fresh session in the demo project. Your current model coordinates the work. The model in `tf-fanout.toml` reads the files.
+
+In Codex, try this prompt. In Claude Code, move the invocation to the front and use `/tf-fanout` instead.
+
+```text
+Preview one job each for run-a.txt and run-b.txt. Did the retrieved passage give the team plan's retention period? Show me the routes and wait for approval. After the run, check the quotes and tell me which failure to investigate first. $tf-fanout
+```
+
+Check that every eligible provider may receive the files before approving a live run. If you already ran the quickstart, ask your agent to review that run directory instead. Here's the distinction I expect it to catch.
+
+- **Run A** missed the team plan. Investigate retrieval.
+- **Run B** retrieved the right policy. Check whether the passage reached the model and how it selected the plan.
+
+## Choose a provider
+
+| Worker configuration | What I verified |
+|---|---|
+| [Token Factory](examples/token-factory.toml) | Live HTTPS runs with DeepSeek V4.1 Flash 1017 |
+| [OpenRouter](examples/openrouter.toml) | Offline configuration and routing only |
+| [Fireworks AI](examples/fireworks.toml) | Offline configuration and routing only |
+
+The [provider guide](docs/providers.md) shows how to use your own endpoint and how fallback works across providers. Standard Codex workers passed live tests with CLI 0.178.0. Other versions may fail the [Codex session checks](docs/reference.md#codex-session-checks). Codex can include project instructions from `AGENTS.md` along with the assigned text.
+
 ## Estimate the batch cost
 
 Look for `usage.jsonl` in the run directory. It includes the availability check and both jobs. If you omitted `--export-usage`, rerunning the quickstart sends new requests. The [local export](docs/reference.md#export-batch-usage) keeps model and route labels, timings, status codes and reported token counts. It leaves out job names, file paths, prompts and answers.
@@ -82,12 +125,6 @@ uvx --from git+https://github.com/stewtong/Tokenmaxx@main tokenmaxx fanout --run
 
 Open the HTML file at the printed path. Check **Calls priced** before you use the estimate. If the report says `2/3`, the amount covers only two calls. The report excludes any tokens your coordinating agent uses to review the results. Tokenmaxx is optional.
 
-## Use Codex or Claude Code
-
-[Install the CLI](docs/installation.md) and [add the project skill](docs/installation.md#use-codex-or-claude-code) to run this comparison from a coding session. Invoke `$tf-fanout` in Codex or `/tf-fanout` in Claude Code. Ask your agent to preview one job per evaluation. Once you approve the plan, have it run the jobs, check the quotes and tell you which search missed the team plan.
-
-Your agent coordinates the batch. You can keep the quickstart’s Chat Completions route, [configure a different endpoint or run Codex CLI workers](docs/reference.md#use-your-own-models). I tested Codex CLI 0.178.0. Other versions may write records that fail [tf-fanout’s Codex session checks](docs/reference.md#codex-session-checks). The provider you configure in Codex may receive project instructions from `AGENTS.md` along with the assigned text.
-
 ## Configure parallelism and fallback
 
 The [included configuration](tf-fanout.toml) limits each batch to four concurrent jobs. Use `-j N` to change the limit or `-j all` to let every job start together. If you write your own configuration and omit both `parallelism` and `-j`, all jobs can start together.
@@ -98,11 +135,17 @@ To [add a fallback model](docs/installation.md#add-a-fallback-model), list your 
 
 ## Benchmarks
 
+**Reading less in the frontier session took more time.** In [six paired runs on six long synthetic logs](benchmarks/matched.md), GPT-6.2 Sol used 68% fewer input tokens when it reviewed DeepSeek's answers and quotes. At the reference rates, the estimated cost across both models fell from $0.5835 to $0.1595 over six batches. Median time per batch rose from 5.99 to 15.88 seconds. Both methods got the same six decisions right in every run. On short logs, fan-out was slower and the cost comparison varied between series.
+
+### Choosing a worker limit
+
 I’d time a few batches on your own files before raising the worker limit. On December 17, 2026, I tested limits of 4, 8, 12, 16 and 24 workers with DeepSeek V4.1 Flash 1017 on Token Factory. I ran three batches per limit, each with 24 four-line files. For each file, the worker had to add the two `POSTED` amounts and quote both rows.
 
 I timed [each batch](benchmarks/README.md) from CLI launch to exit, including the availability check. The median batch took 46.73 seconds at the supplied limit of four workers. The two fastest medians were 15.94 seconds at `-j 24` and 19.80 seconds at `-j 8`. The three batches at `-j 24` ranged from 10.33 to 25.04 seconds, a wider spread than the gap between medians. At both `-j 8` and `-j 24`, 69 of 72 jobs reached `REVIEW` with the right sum and both quotes. The other three at each limit had an extra JSON field and stayed on `HOLD`.
 
 ## Compatibility and testing
+
+For v0.3.0, I ran the two evaluation jobs through Token Factory and through standard Codex workers on macOS. Both runs produced the expected answers and quotes. Fresh Codex and Claude Code sessions previewed the jobs using the installed CLI. I tested the cross-provider example against local HTTPS fixtures, including a 503 followed by a 429 and a third route that passed. No requests went to OpenRouter or Fireworks.
 
 On December 18, 2026, I [tested clean installs from source](docs/reference.md#test-coverage). The offline suite passed on macOS with Python 3.11 through 3.14 and on Linux with Python 3.12. Each row below describes one live batch. The [Chat Completions tests](docs/reference.md#test-coverage) used only Token Factory. I haven’t verified other providers.
 

@@ -1,0 +1,10 @@
+# Confirm model access and approve every eligible destination before dispatch.
+default = "fireworks"
+parallelism = 2
+
+# FIREWORKS_CHAT_URL=https://api.fireworks.ai/inference/v1/chat/completions
+[routes.fireworks]
+backend = "chat"
+model = "accounts/fireworks/models/gpt-oss-120b"
+url_env = "FIREWORKS_CHAT_URL"
+key_env = "FIREWORKS_API_KEY"

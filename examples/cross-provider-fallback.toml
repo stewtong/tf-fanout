@@ -1,0 +1,24 @@
+# Confirm model access and approve every eligible destination before dispatch.
+default = "flash"
+parallelism = 2
+
+# TF_CHAT_URL=https://api.tokenfactory.nebius.com/v1/chat/completions
+[routes.flash]
+backend = "chat"
+model = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+url_env = "TF_CHAT_URL"
+key_env = "NEBIUS_API_KEY"
+
+# OPENROUTER_CHAT_URL=https://openrouter.ai/api/v1/chat/completions
+[routes.openrouter]
+backend = "chat"
+model = "openai/gpt-oss-120b"
+url_env = "OPENROUTER_CHAT_URL"
+key_env = "OPENROUTER_API_KEY"
+
+# FIREWORKS_CHAT_URL=https://api.fireworks.ai/inference/v1/chat/completions
+[routes.fireworks]
+backend = "chat"
+model = "accounts/fireworks/models/gpt-oss-120b"
+url_env = "FIREWORKS_CHAT_URL"
+key_env = "FIREWORKS_API_KEY"

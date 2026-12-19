@@ -9,13 +9,55 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from benchmarks import matched
+from benchmarks.matched import score as matched_score
+from benchmarks.matched import traces
 from benchmarks.run import correct, ledgers
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_matched_scores_only_eligible_exact_answers(self):
+        expected = {}
+        for key, text, truth in traces():
+            account, wanted, _, *lines = text.splitlines()
+            (current,) = [line for line in lines if line.startswith(account.split()[1] + " current ")]
+            self.assertEqual(truth, {"line": current, "match": current.endswith(wanted.split(": ")[1])})
+            expected[key] = truth
+        self.assertEqual(len(expected), 6)
+        self.assertEqual(matched_score(expected, expected, expected), 6)
+        self.assertEqual(matched_score(expected, expected, {"r1"}), 1)
+        self.assertEqual(matched_score(None, expected, expected), 0)
+        wrong = dict(expected)
+        wrong["r1"] = dict(expected["r1"], match=0)
+        wrong["r2"] = dict(expected["r2"], line="wrong")
+        wrong["r3"] = None
+        self.assertEqual(matched_score(wrong, expected, expected), 3)
+
+    def test_final_hold_does_not_override_stop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "1-fanout"
+            run = folder / ".tf-fanout/run-example"
+            run.mkdir(parents=True)
+            call = dict(input=5, output=2, cached=1)
+            (run / "usage.jsonl").write_text("\n".join(map(json.dumps, [{"complete": True}, call, call])))
+            (run / "summary.json").write_text(json.dumps({"results": [{"job": "a", "status": "HOLD"}]}))
+            with patch.object(subprocess, "run") as launch:
+                launch.return_value.returncode = 1
+                self.assertEqual(matched.workers(folder, {"a": "log"}), ({}, [10, 4], 2, 1))
+                for marker in (run / "emergency-stop.json", run.parent / "STOP", folder.parent / "STOP"):
+                    launch.side_effect = lambda *a, **kw: marker.touch() or launch.return_value
+                    with self.assertRaisesRegex(RuntimeError, "Benchmark stopped"):
+                        matched.workers(folder, {"a": "log"})
+                    launch.reset_mock()
+                    with self.assertRaisesRegex(RuntimeError, "Benchmark stopped"):
+                        matched.coordinator(folder, {})
+                    launch.assert_not_called()
+                    marker.unlink()
+
     def test_workload_and_scoring(self):
         cases = list(ledgers())
         self.assertEqual(len(cases), 24)

@@ -146,6 +146,20 @@ class ContractTests(unittest.TestCase):
         fallback = config.load(root / "examples/fallback.toml")
         self.assertEqual([r.name for r in fallback.choices()], ["primary", "backup"])
 
+    def test_provider_examples(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        chain = config.load(examples / "cross-provider-fallback.toml")
+        self.assertEqual([r.name for r in chain.choices()], ["flash", "openrouter", "fireworks"])
+        single = [
+            config.load(examples / f"{name}.toml").choices()[0]
+            for name in ("token-factory", "openrouter", "fireworks")
+        ]
+        self.assertEqual(chain.choices(), single)
+        self.assertEqual(len({r.key_env for r in single}), 3)
+        self.assertEqual(len({r.url_env for r in single}), 3)
+        self.assertEqual(chain.choices(prefer="openrouter"), single[1:])
+        self.assertEqual(chain.choices(route="openrouter"), single[1:2])
+
     def test_codex_profile(self):
         route = config.parse_route(
             "blue", {"backend": "codex", "profile": "blue", "provider": "example", "model": "m"}
@@ -184,10 +198,13 @@ class ContractTests(unittest.TestCase):
         response.read.return_value = json.dumps({"choices": [choice]}).encode()
         self.assertEqual(send(), ("ok", "ok"))
         self.assertEqual(json.loads(conn.request.call_args.args[2])["model"], "m")
-        for status, category in [(401, "rejected"), (302, "rejected"), (429, "http_429")]:
+        response.read.reset_mock()
+        cases = [(302, "rejected")] + [(n, f"http_{n}") for n in (400, 401, 403, 404, 429, 503)]
+        for status, category in cases:
             response.status = status
             self.assertEqual(send(), (category, None))
-        self.assertEqual(connection.call_count, 4)
+        response.read.assert_not_called()
+        self.assertEqual(connection.call_count, 1 + len(cases))
         connection.reset_mock()
         for host in ("http://example.invalid", "https://example.invalid:0"):
             os.environ["TEST_URL"] = host + "/v1/chat/completions"
@@ -223,11 +240,12 @@ class ContractTests(unittest.TestCase):
     def test_only_probes_can_fall_back(self, check, popen):
         route = config.Route("demo", "example", backend="chat")
         (job,) = jobs.prepare(self.root, [["j", "one"]])
-        for failure in (b"http_429", b"unavailable", b"timeout"):
+        transient = (b"http_429", b"http_503", b"unavailable", b"timeout")
+        for failure in (*transient, b"http_400", b"http_401", b"http_403", b"http_404", b"http_501"):
             popen.return_value.communicate.return_value = (failure, None)
             for task in (None, job):
                 result = worker.launch(
                     self.root, route, self.root / "reply", "ask", threading.Event(), job=task
                 )
                 self.assertEqual(result.reason, failure.decode())
-                self.assertEqual(result.fallback, task is None)
+                self.assertEqual(result.fallback, task is None and failure in transient)

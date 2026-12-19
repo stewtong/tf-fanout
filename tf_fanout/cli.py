@@ -123,7 +123,7 @@ def target(route, preview):
     info = {"backend": route.backend, "model": route.model}
     if route.backend == "chat":
         missing = [name for name in (route.url_env, route.key_env) if not os.environ.get(name)]
-        info["missing"] = missing
+        info.update(url_env=route.url_env, key_env=route.key_env, missing=missing)
         if missing and not preview:
             raise ValueError(f"route {route.name}: set {' and '.join(missing)} in the environment")
         if route.url_env not in missing:

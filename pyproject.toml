@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tf-fanout"
-version = "0.2.0"
+version = "0.3.0"
 description = "Parallel evidence collection with pre-dispatch model fallback"
 requires-python = ">=3.11"
 readme = "README.md"

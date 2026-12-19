@@ -7,6 +7,7 @@ In private, include the version or commit, operating system, backend, expected b
 ## Before you run a batch
 
 - Review the configuration, launcher and destinations for every eligible route. A worker receives the goal, context and full text of its assigned files. Codex may also send project instructions.
+- For HTTPS, a pinned route selects the configured API endpoint and requested model. For Codex, check the launcher and profile to confirm the destination. A gateway may route to other upstream providers. Check its [routing and data controls](docs/providers.md#approve-every-route-before-allowing-fallback) before sharing files. The HTTPS usage export records the model you requested.
 - Use files you can share with those providers. The CLI checks paths and file types. It does not detect secrets in the text.
 - Keep `.tf-fanout/` and Codex session logs private. They can contain filenames, model answers and verbatim excerpts. Follow your organization’s retention policy.
 

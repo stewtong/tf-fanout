@@ -19,7 +19,7 @@ Use relative paths under the working directory. Each job accepts one to eight no
 
 **Check what the provider can see.** tf-fanout rejects symlinks, duplicate files and [sensitive paths](../tf_fanout/jobs.py) such as `.env` and `.ssh/`. It does not scan file contents for secrets. The Codex read-only sandbox may permit reads outside a job’s files. By the time [the audit](#codex-session-checks) flags unexpected tool use, the provider may already have received the text.
 
-The prompt includes the goal, context and full text of the worker’s assigned files. Codex can also send project instructions from `AGENTS.md`. Before launching, verify that every eligible provider, including fallbacks, may receive that material. Use `--dry-run` to check the `routes` order, `parallelism` limit and `inputs` for each job. Each input shows a relative path and byte count. `targets` reports the backend and model, whether required settings are present and, for valid HTTPS URLs, the host and port. Codex launchers resolve their own destinations. Check every full endpoint separately. Keep previews private if filenames or service names are sensitive.
+The prompt includes the goal, context and full text of the worker’s assigned files. Codex can also send project instructions from `AGENTS.md`. Before launching, verify that every eligible provider, including fallbacks, may receive that material. Use `--dry-run` to check the `routes` order, `parallelism` limit and `inputs` for each job. Each input shows a relative path and byte count. `targets` reports the backend and model, whether required settings are present and, for HTTPS routes, the URL and key variable names plus the host and port of a configured URL. Codex launchers resolve their own destinations. Check every full endpoint separately. Keep previews private if filenames or service names are sensitive.
 
 ## Choose a starting model or pin one
 
@@ -39,9 +39,11 @@ To try fallback, copy the [two-model HTTPS template](../examples/fallback.toml) 
 
 The probes share up to 90 seconds. Each probe gets the remaining time divided by the number of untried routes. Its prompt omits job text, though Codex can still send project instructions.
 
-Only recognized outages, timeouts and rate limits allow fallback. Authentication, configuration, permission or validation errors stop dispatch. Once a route passes, tf-fanout never switches models or resubmits jobs. Launchers and providers may retry requests internally.
+HTTPS failures preserve the numeric 4xx or 5xx status in `readiness.json` or the job checks, without the provider error body. If you filter old run records, keep handling `rejected` for errors such as 401 that v0.3.0 reports as `http_401`. Redirects still produce `rejected`. Only 408, 429, 500, 502, 503, 504 and 529, timeouts and recognized connection outages allow HTTPS fallback at the probe stage. Authentication, configuration, permission or validation errors stop dispatch. Once a route passes, tf-fanout never switches models or resubmits jobs. Launchers and providers may retry requests internally.
 
 ## Use your own models
+
+For a single Chat Completions endpoint, start with [a provider configuration](providers.md). The example below mixes two backends.
 
 The `backend` tells the CLI how to start a worker. For a direct HTTPS connection, use `chat` on every route as in the [fallback template](../examples/fallback.toml). To run Codex workers, choose `codex` for the standard CLI or `codex-tf` for the separate launcher. Every route needs an explicit `backend`. Both Codex backends also require `provider`.
 
@@ -143,11 +145,11 @@ In a separate macOS HTTPS run, a worker combined two nonadjacent lines into a si
 - With a simulated 503 from DeepSeek V4.1 Flash 1017, GPT-OSS 120B handled both jobs. Both reached `REVIEW`.
 - In an earlier test with a simulated 429 from GPT-OSS 120B, a different DeepSeek backup handled the batch. One job reached `REVIEW`. The other received a real HTTP 529 and stayed on `HOLD` without a retry.
 
-We also ran the warehouse example on macOS over HTTPS and, separately, with the `codex-tf` launcher and Codex CLI 0.178.0. The [benchmark](../benchmarks/README.md) used only HTTPS.
+We also ran the warehouse example on macOS over HTTPS and, separately, with the `codex-tf` launcher and Codex CLI 0.178.0. The [worker-limit benchmark](../benchmarks/README.md) used only HTTPS. The [matched comparison](../benchmarks/matched.md) also ran a Codex coordinator.
 
 In separate clean installs on macOS with Python 3.14.5, Codex CLI 0.178.0 and Claude Code 2.1.319 each previewed and ran the [two evaluation jobs](installation.md#compare-two-failed-evaluations). Both agents used the project skill and the `flash` HTTPS route. All four jobs reached `REVIEW`. The Codex test explicitly passed the endpoint and API key variables to tool commands for that session. Codex needed approval for the live command after its sandbox blocked the host resource check.
 
-Those two agents acted as coordinators. Live Linux tests covered only HTTPS. The package requires Python 3.11 or later. The live tests used Python 3.12.3 and 3.14.5. We haven’t tested other Codex versions, fallback across providers or a real outage during a probe.
+Those two agents acted as coordinators. Live Linux tests covered only HTTPS. The package requires Python 3.11 or later. The live tests used Python 3.12.3 and 3.14.5. These worker tests covered Codex CLI 0.178.0. In v0.3.0 we simulated cross-provider fallback with local HTTPS fixtures. Live cross-provider fallback and real outages during a probe remain untested.
 
 ## Run the offline tests
 

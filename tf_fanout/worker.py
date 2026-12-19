@@ -266,6 +266,8 @@ def launch(root, route, output, prompt, stopped, *, timeout=None, job=None):
         allowed = {"timeout", "unavailable"} | {f"http_{code}" for code in TRANSIENT}
         if reason in allowed:
             return Result(reason, fallback=job is None)
+        if re.fullmatch(r"http_[45][0-9]{2}", reason):
+            return Result(reason)
         if reason in {"configuration", "rejected", "invalid_response", "configuration_or_protocol"}:
             return Result(reason, usage=usage)
         if proc.returncode or reason != "ok" or not output.is_file():
