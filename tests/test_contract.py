@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -7,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tf_fanout import chat, config, guard, jobs, worker
+from tf_fanout import chat, cli, config, guard, jobs, worker
 
 
 class ContractTests(unittest.TestCase):
@@ -17,6 +19,44 @@ class ContractTests(unittest.TestCase):
         self.root = Path(folder.name).resolve()
         (self.root / "one").write_text("first")
         (self.root / "two").write_text("second")
+
+    def test_export_error_preserves_primary_failure(self):
+        cfg = self.root / "batch.toml"
+        cfg.write_text('default="test"\n[routes.test]\nbackend="codex"\nmodel="demo"\nprovider="example"\n')
+        args = ["--config", str(cfg), "--goal", "read", "--job", "first", "one", "--export-usage"]
+        with (
+            contextlib.chdir(self.root),
+            contextlib.redirect_stdout(io.StringIO()),
+            patch.object(cli, "target", return_value={}),
+            patch.object(guard, "check"),
+            patch.object(cli, "select", return_value=config.load(cfg).routes["test"]),
+            patch.object(cli.Export, "write", side_effect=OSError("private")),
+            patch.object(
+                cli,
+                "dispatch",
+                side_effect=[[dict(status="REVIEW")], [dict(status="HOLD")], KeyboardInterrupt],
+            ),
+        ):
+            for expected in (2, 1, 130):
+                with contextlib.redirect_stderr(io.StringIO()) as errors:
+                    self.assertEqual(cli.main(args), expected)
+                self.assertIn("usage export failed", errors.getvalue())
+                self.assertNotIn("private", errors.getvalue())
+        self.assertEqual(len(list(self.root.glob(".tf-fanout/run-*/summary.json"))), 2)
+
+    def test_per_call_counts(self):
+        usage = dict(
+            prompt_tokens=50,
+            completion_tokens=8,
+            total_tokens=58,
+            completion_tokens_details={"reasoning_tokens": 3},
+        )
+        self.assertEqual(chat.counts(usage, True), dict(input=50, output=8, cached=None, writes=None))
+        for hit, expected in [(4, 4), (0, 0), (51, None), (False, None)]:
+            usage["prompt_tokens_details"] = {"cached_tokens": hit}
+            self.assertEqual(chat.counts(usage, True)["cached"], expected)
+        for bad in ({"prompt_tokens": False}, {"total_tokens": 57}, {"completion_tokens": -1}):
+            self.assertEqual(chat.counts(usage | bad, True), {})
 
     def test_require_all_sources(self):
         (job,) = jobs.prepare(self.root, [["j", "one", "two"]])

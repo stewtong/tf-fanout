@@ -11,7 +11,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from . import guard
-from .chat import TRANSIENT
+from .chat import TRANSIENT, counts
 from .jobs import unique_fields
 
 
@@ -21,6 +21,7 @@ class Result:
     session: str | None = None
     fallback: bool = False
     digest: str | None = None
+    usage: dict | None = None
 
 
 def _named_schema(item):
@@ -72,7 +73,7 @@ def _tool_declarations(item):
     return True
 
 
-def audit(session, route, cwd, prompt, answer):
+def audit(session, route, cwd, prompt, answer, usage=None):
     """Require a single tool-free turn and exact agreement with the recorded result."""
     root = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")) / "sessions"
     try:
@@ -108,6 +109,7 @@ def audit(session, route, cwd, prompt, answer):
                 elif kind == "token_usage_record":
                     if p["model"] != route.model:
                         return False
+                    reported = p.get("usage")
                     kinds.append("usage")
                 elif kind == "response_item":
                     if p["type"] in optional:
@@ -146,7 +148,10 @@ def audit(session, route, cwd, prompt, answer):
                         return False
                 elif kind != "world_state":
                     return False
-        return delivered and kinds == ["meta", "start", "turn", "usage", "complete"]
+        valid = delivered and kinds == ["meta", "start", "turn", "usage", "complete"]
+        if valid and usage is not None:
+            usage.update(counts(reported))
+        return valid
     except (OSError, KeyError, ValueError, TypeError, AttributeError):
         return False
 
@@ -249,15 +254,23 @@ def launch(root, route, output, prompt, stopped, *, timeout=None, job=None):
     if route.backend == "chat":
         if timed_out:
             return Result("timeout", fallback=job is None)
-        reason = log.strip()
+        reason, _, data = log.strip().partition("\n")
+        try:
+            usage = json.loads(data, object_pairs_hook=unique_fields) if data else {}
+            if not isinstance(usage, dict) or any(
+                v is not None and type(v) is not int for v in usage.values()
+            ):
+                return Result("invalid_response")
+        except ValueError:
+            return Result("invalid_response")
         allowed = {"timeout", "unavailable"} | {f"http_{code}" for code in TRANSIENT}
         if reason in allowed:
             return Result(reason, fallback=job is None)
         if reason in {"configuration", "rejected", "invalid_response", "configuration_or_protocol"}:
-            return Result(reason)
+            return Result(reason, usage=usage)
         if proc.returncode or reason != "ok" or not output.is_file():
             return Result("invalid_response")
-        return Result("ok", digest=sha256(output.read_bytes()).hexdigest())
+        return Result("ok", digest=sha256(output.read_bytes()).hexdigest(), usage=usage)
 
     banner = log.split("\nuser\n", 1)[0]
     fields = {}
@@ -286,6 +299,7 @@ def launch(root, route, output, prompt, stopped, *, timeout=None, job=None):
     if not output.is_file():
         return Result("missing_answer", sid)
     answer = output.read_bytes()
-    if not audit(sid, route, root, prompt, answer.decode()):
+    usage = {}
+    if not audit(sid, route, root, prompt, answer.decode(), usage):
         return Result("audit_failed", sid)
-    return Result("ok", sid, digest=sha256(answer).hexdigest())
+    return Result("ok", sid, digest=sha256(answer).hexdigest(), usage=usage)

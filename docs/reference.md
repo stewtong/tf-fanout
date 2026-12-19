@@ -115,8 +115,18 @@ When tf-fanout detects the stop marker or a host resource stop, it records the a
 |---|---|
 | 0 | The preview succeeded or every job reached `REVIEW`. |
 | 1 | The summary includes a `HOLD` or `NOT_STARTED` job, including when a stop blocks queued jobs. |
-| 2 | A batch error prevented a summary. Examples include a missing input file, command or environment variable, a failed probe with no fallback, and a stop marker present at the initial batch check. |
+| 2 | A batch error occurred, such as a missing input, failed probe with no fallback or initial stop. A usage export can also fail **after** the jobs finish. Check for `summary.json` before retrying. |
 | 130 | The CLI caught a keyboard interrupt. The run may be partial. |
+
+## Export batch usage
+
+`--export-usage` writes a private `usage.jsonl` in the run directory when the batch ends. A dry run writes nothing. The export adds no requests. Keep it private because the model and route labels come from your configuration. Use generic route names. If the model ID itself is sensitive, leave the flag off.
+
+Version 1 uses a fixed set of fields. The first line contains the format version (`1`), a random batch ID, planned job count, parallelism limit, elapsed wall time in milliseconds, number of attempt rows and a completion flag. Wall time runs from the start of preflight through result collection. A complete batch can include held or skipped jobs. An interrupted batch may have an incomplete export or none at all.
+
+Each remaining line describes a probe or worker. Probes come first. Workers use the order of the `--job` arguments, numbered from one, even when they finish out of order. Queue time measures the wait for a worker slot. Worker elapsed time includes prompt preparation, launch and checks. Concurrent times overlap.
+
+Input includes cached tokens. Output includes any reasoning tokens the provider counts there. Missing or inconsistent counts can appear as `null`. A failed call can still cost money. The export cannot see retries inside a provider or launcher. An export error returns a nonzero exit code. Check the existing results before you run another batch.
 
 ## Test coverage
 

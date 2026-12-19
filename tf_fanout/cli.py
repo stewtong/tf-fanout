@@ -14,6 +14,7 @@ from pathlib import Path
 
 from . import chat, config, guard, worker
 from .jobs import prepare
+from .usage import Export
 
 PROBE = "Stay on this host. No tools, network, SSH, delegation or writes. Reply only READY."
 
@@ -24,7 +25,7 @@ def save(path, data):
     tmp.replace(path)
 
 
-def select(root, run, routes, seconds, stop):
+def select(root, run, routes, seconds, stop, export=None):
     deadline = time.monotonic() + seconds
     attempts = []
     for i, route in enumerate(routes):
@@ -32,15 +33,18 @@ def select(root, run, routes, seconds, stop):
         if remaining <= 0:
             break
         path = run / f"probe-{i}.txt"
+        start = time.monotonic()
         result = worker.launch(root, route, path, PROBE, stop, timeout=remaining / (len(routes) - i))
         if result.reason == "ok":
             raw = path.read_bytes()
             if raw.strip() != b"READY" or sha256(raw).hexdigest() != result.digest:
-                result = worker.Result("invalid_probe", result.session)
+                result = worker.Result("invalid_probe", result.session, usage=result.usage)
         if time.monotonic() > deadline:
-            result = worker.Result("budget_exhausted", result.session)
+            result = worker.Result("budget_exhausted", result.session, usage=result.usage)
         attempts.append({"route": route.name, "reason": result.reason, "session": result.session})
         chosen = result.reason == "ok"
+        if export:
+            export.record(route, "READY" if chosen else "FAILED", result.reason, result.usage, start)
         save(run / "readiness.json", {"attempts": attempts, "route": route.name if chosen else None})
         print("probe", route.name, result.reason, flush=True)
         if chosen:
@@ -50,8 +54,10 @@ def select(root, run, routes, seconds, stop):
     raise ValueError("no verified route, no jobs dispatched")
 
 
-def dispatch(root, run, jobs, route, limit, goal, context, stop, job_timeout=None):
-    def execute(job):
+def dispatch(root, run, jobs, route, limit, goal, context, stop, job_timeout=None, export=None):
+    def execute(item):
+        index, job = item
+        result = None
         log = {
             "job": job.name,
             "route": route.name,
@@ -88,14 +94,25 @@ def dispatch(root, run, jobs, route, limit, goal, context, stop, job_timeout=Non
             stop.set()
             log["reason"] = type(exc).__name__
         log["seconds"] = round(time.monotonic() - start, 4)
+        if export:
+            export.record(
+                route,
+                log["status"],
+                log["reason"],
+                result.usage if result else None,
+                start,
+                index,
+                start - queued,
+            )
         save(run / f"{job.name}.checks.json", log)
         print(log["status"], job.name, log["reason"], flush=True)
         return log
 
     guard.check(root, pending=limit)
+    queued = time.monotonic()
     with ThreadPoolExecutor(max_workers=limit) as pool:
         try:
-            results = list(pool.map(execute, jobs))
+            results = list(pool.map(execute, enumerate(jobs, 1)))
         except BaseException:
             stop.set()
             raise
@@ -157,18 +174,32 @@ def batch(args):
     print("run", run, flush=True)
     save(run / "plan.json", plan)
     stop = threading.Event()
+    export = Export() if args.export_usage else None
+    exit_code = None
     try:
         guard.check(root, pending=limit)
-        route = select(root, run, routes, cfg.probe_seconds, stop)
-        results = dispatch(root, run, jobs, route, limit, args.goal, args.context, stop, args.job_timeout)
+        route = select(root, run, routes, cfg.probe_seconds, stop, export)
+        results = dispatch(
+            root, run, jobs, route, limit, args.goal, args.context, stop, args.job_timeout, export
+        )
         save(run / "summary.json", {"route": route.name, "parallelism": limit, "results": results})
-        return 0 if all(row["status"] == "REVIEW" for row in results) else 1
+        exit_code = 0 if all(row["status"] == "REVIEW" for row in results) else 1
+        return exit_code
     except (guard.EmergencyStop, RuntimeError, KeyboardInterrupt):
         stop.set()
         raise
     finally:
         if stop.is_set():
             save(run / "emergency-stop.json", {"stopped": True, "jobs": plan["jobs"]})
+        if export:
+            try:
+                export.write(run, len(jobs), limit, exit_code is not None)
+            except OSError as exc:
+                message = "usage export failed. Inspect the run before retrying"
+                if exit_code == 0:
+                    raise ValueError(message) from exc
+                # Preserve a prior failure or interrupt.
+                print("tf-fanout:", message, file=sys.stderr)
 
 
 def parallelism(value):
@@ -203,6 +234,9 @@ def main(argv=None):
     choice.add_argument("--prefer", help="start here and allow later routes")
     choice.add_argument("--route", help="use this route exclusively")
     p.add_argument("--dry-run", action="store_true", help="validate inputs and print plan offline")
+    p.add_argument(
+        "--export-usage", action="store_true", help="write local usage.jsonl with model and route labels"
+    )
     args = p.parse_args(argv)
     # poll() accepts a signed 32-bit timeout in milliseconds.
     if args.job_timeout is not None and not 0 < args.job_timeout <= 2_147_483:

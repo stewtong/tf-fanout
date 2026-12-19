@@ -1,6 +1,6 @@
 # tf-fanout
 
-I built **tf-fanout** so I could use open-weight models on Token Factory to read files in parallel. That leaves the model I’m working with in Codex or Claude Code free to compare the evidence and make the judgment calls.
+I built **tf-fanout** so I could use open-weight models on [Nebius Token Factory](https://docs.tokenfactory.nebius.com/quickstart) to read files in parallel. That leaves the model I’m working with in Codex or Claude Code free to compare the evidence and make the judgment calls.
 
 It’s a Python CLI you can run from your terminal or through your coding agent. Give it one question for the batch and a set of files for each job. Workers can use a Chat Completions API or the Codex CLI. Each returns a JSON answer with quotes from its files. tf-fanout checks the quotes against those files and saves the answers for review.
 
@@ -43,13 +43,15 @@ The full plan also shows file sizes under `inputs` and route settings under `tar
 
 ### Run the workers
 
-Load a [Token Factory API key](https://docs.tokenfactory.nebius.com/quickstart) into `NEBIUS_API_KEY` through your secret manager. Before running the next block, check the [setup script](examples/token-factory.sh). It sets `TF_CHAT_URL` to `https://api.tokenfactory.nebius.com/v1/chat/completions`.
+Load a [Token Factory API key](https://docs.tokenfactory.nebius.com/quickstart) into the `NEBIUS_API_KEY` environment variable, for example from your secret manager. Before running the next block, check the [setup script](examples/token-factory.sh). It sets `TF_CHAT_URL` to `https://api.tokenfactory.nebius.com/v1/chat/completions`.
 
 **The provider receives the full text of each assigned file.** These sample files are synthetic. A successful run makes three potentially billable requests. The CLI first asks the model to reply `READY` to check availability, then sends the two jobs.
 
+The example includes `--export-usage` so you can [estimate the batch cost](#estimate-the-batch-cost). Omit the flag to skip the local export.
+
 ```sh
 . ./examples/token-factory.sh
-python3 -m tf_fanout -j 2 \
+python3 -m tf_fanout --export-usage -j 2 \
   --goal 'Does Retrieved contain the Expected value? Quote Retrieved and Answer.' \
   --job first examples/evals/run-a.txt \
   --job second examples/evals/run-b.txt
@@ -67,6 +69,18 @@ Open `summary.json` in the `.tf-fanout/run-…` directory the CLI prints. `REVIE
 **A quote can match even when the conclusion is wrong.** In an earlier test, I asked whether search found the expected answer. The worker said “No” for Run B and quoted [the line that says 90 days](examples/evals/run-b.txt#L3). That’s why the command now asks about the `Retrieved` line by name.
 
 If a job failed a check or request (`HOLD`) or never ran (`NOT_STARTED`), [inspect the reason](docs/reference.md#review-results-and-handle-interruptions) before comparing the runs. If no summary appears, check the availability record in `readiness.json` or the [setup errors](docs/installation.md#troubleshooting).
+
+## Estimate the batch cost
+
+Look for `usage.jsonl` in the run directory. It includes the availability check and both jobs. If you omitted `--export-usage`, rerunning the quickstart sends new requests. The [local export](docs/reference.md#export-batch-usage) keeps model and route labels, timings, status codes and reported token counts. It leaves out job names, file paths, prompts and answers.
+
+[Tokenmaxx](https://github.com/stewtong/Tokenmaxx#inspect-a-tf-fanout-batch) builds a local HTML report with timings, token counts and estimated costs at public list prices. I tested tf-fanout 0.2.0 with Tokenmaxx 0.5.0 from source. From the tf-fanout repository root, where `.tf-fanout` lives, run this with [uv](https://docs.astral.sh/uv/), Git and Python 3.12 or later.
+
+```sh
+uvx --from git+https://github.com/stewtong/Tokenmaxx@main tokenmaxx fanout --runs .tf-fanout --no-open
+```
+
+Open the HTML file at the printed path. Check **Calls priced** before you use the estimate. If the report says `2/3`, the amount covers only two calls. The report excludes any tokens your coordinating agent uses to review the results. Tokenmaxx is optional.
 
 ## Use Codex or Claude Code
 

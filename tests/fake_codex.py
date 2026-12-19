@@ -82,6 +82,16 @@ with (home / f"test-{sid}.jsonl").open("w") as f:
     record("response_item", type="message", role="user", content=[{"text": prompt}])
     if not probe and scenario == "tool":
         record("response_item", type="function_call")
-    record("token_usage_record", model=model)
+    usage = {}
+    if scenario in ("outage", "invent", "tool"):
+        usage = dict(
+            input_tokens=10,
+            cached_input_tokens=4,
+            output_tokens=7,
+            reasoning_output_tokens=3,
+            total_tokens=17,
+            detail="private",
+        )
+    record("token_usage_record", model=model, usage=usage)
     record("event_msg", type="task_complete", last_agent_message=answer)
 event("end")

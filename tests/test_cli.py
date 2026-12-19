@@ -73,6 +73,53 @@ class CommandTests(unittest.TestCase):
         (path,) = (self.cwd / ".tf-fanout").glob("run-*/" + name)
         return json.loads(path.read_text())
 
+    def exported(self):
+        (path,) = (self.cwd / ".tf-fanout").glob("run-*/usage.jsonl")
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        text = path.read_text()
+        for private in ("source a", ".txt", "private", "session", "sha256", "prompt", str(self.cwd)):
+            self.assertNotIn(private, text)
+        return [json.loads(line) for line in text.splitlines()]
+
+    def test_export_opt_in(self):
+        self.invoke("--dry-run", "--export-usage")
+        self.assertFalse((self.cwd / ".tf-fanout").exists())
+        self.invoke()
+        self.assertFalse(list((self.cwd / ".tf-fanout").glob("run-*/usage.jsonl")))
+
+    def test_usage_includes_failed_probes_and_preserves_job_order(self):
+        self.invoke("--export-usage", "-j", "2", scenario="outage")
+        header, *rows = self.exported()
+        self.assertEqual(
+            (header["version"], header["jobs"], header["parallelism"], header["attempts"]), (1, 3, 2, 8)
+        )
+        self.assertTrue(header["complete"])
+        self.assertEqual([r["status"] for r in rows], ["FAILED"] * 4 + ["READY"] + ["REVIEW"] * 3)
+        self.assertEqual([r["attempt"] for r in rows], list(range(1, 9)))
+        self.assertEqual([r["job"] for r in rows], [None] * 5 + [1, 2, 3])
+        self.assertIsNone(rows[0]["input"])
+        self.assertEqual(rows[0]["reason"], "http_503")
+        for r in rows[4:]:
+            self.assertEqual((r["input"], r["cached"], r["output"]), (10, 4, 7))
+            self.assertLessEqual(r["elapsed_ms"], header["wall_ms"])
+
+    def test_held_answers_still_cost_tokens(self):
+        self.invoke("--export-usage", scenario="invent", expected=1)
+        _, _, *workers = self.exported()
+        self.assertEqual([(r["status"], r["input"]) for r in workers], [("HOLD", 10)] * 3)
+
+    def test_failed_audit_has_no_trusted_usage(self):
+        self.invoke("--export-usage", scenario="tool", expected=1)
+        _, _, *workers = self.exported()
+        self.assertEqual([(r["reason"], r["input"]) for r in workers], [("audit_failed", None)] * 3)
+
+    def test_no_route_exports_incomplete_batch(self):
+        self.invoke("--export-usage", scenario="auth", expected=2)
+        header, probe = self.exported()
+        self.assertFalse(header["complete"])
+        self.assertEqual(probe["status"], "FAILED")
+        self.assertIsNone(probe["input"])
+
     def test_wrapper_uses_evidence_only_mode(self):
         (self.cwd / "codex").rename(self.cwd / "codex-tf")
         cfg = self.cwd / "tf-fanout.toml"

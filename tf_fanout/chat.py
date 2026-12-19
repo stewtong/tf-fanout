@@ -11,6 +11,32 @@ from urllib.parse import urlsplit
 TRANSIENT = {408, 429, 500, 502, 503, 504, 529}
 
 
+def counts(raw, chat=False):
+    """Read one request, never cumulative totals. Cache hits are part of input."""
+    if not isinstance(raw, dict):
+        return {}
+    if chat:
+        inp, out = raw.get("prompt_tokens"), raw.get("completion_tokens")
+        details = raw.get("prompt_tokens_details")
+        hit = details.get("cached_tokens") if isinstance(details, dict) else None
+        if hit is None:
+            hit = raw.get("prompt_cache_hit_tokens")
+    else:
+        inp, out, hit = (raw.get(k) for k in ("input_tokens", "output_tokens", "cached_input_tokens"))
+    writes = raw.get("cache_write_input_tokens")
+    total = raw.get("total_tokens")
+    if any(type(n) is not int or not 0 <= n <= 10**13 for n in (inp, out)):
+        return {}
+    if total is not None and (type(total) is not int or total != inp + out):
+        return {}
+    if (
+        any(n is not None and (type(n) is not int or not 0 <= n <= inp) for n in (hit, writes))
+        or (hit or 0) + (writes or 0) > inp
+    ):
+        hit = writes = None
+    return dict(input=inp, cached=hit, output=out, writes=writes)
+
+
 def endpoint(value):
     """Parse the endpoint without including the URL in validation errors."""
     try:
@@ -31,7 +57,7 @@ def endpoint(value):
     return None
 
 
-def request(model, url_var, key_var, prompt):
+def request(model, url_var, key_var, prompt, usage=None):
     url = endpoint(os.environ[url_var])
     key = os.environ[key_var]
     if url is None or not key or not all("!" <= c <= "~" for c in key):
@@ -51,6 +77,8 @@ def request(model, url_var, key_var, prompt):
         if response.status != 200:
             return "rejected", None
         obj = json.loads(response.read(4_000_001))
+        if usage is not None:
+            usage.update(counts(obj.get("usage"), chat=True))
         (choice,) = obj["choices"]
         message = choice["message"]
         if (
@@ -67,9 +95,10 @@ def request(model, url_var, key_var, prompt):
 
 
 if __name__ == "__main__":
+    usage = {}
     try:
         output, model, url_var, key_var = sys.argv[1:]
-        reason, answer = request(model, url_var, key_var, sys.stdin.buffer.read().decode())
+        reason, answer = request(model, url_var, key_var, sys.stdin.buffer.read().decode(), usage)
         if answer is not None:
             with Path(output).open("x", encoding="utf-8") as stream:
                 stream.write(answer)
@@ -81,4 +110,6 @@ if __name__ == "__main__":
         # Never echo a URL, a key, a response body or the input.
         reason = "configuration_or_protocol"
     print(reason)
+    if usage:
+        print(json.dumps(usage))
     sys.exit(0 if reason == "ok" else 1)
