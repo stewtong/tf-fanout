@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tf-fanout"
+version = "0.1.0"
+description = "Parallel evidence collection with pre-dispatch model fallback"
+requires-python = ">=3.11"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["ruff==0.17.8"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[project.scripts]
+tf-fanout = "tf_fanout.cli:main"
+
+[tool.setuptools]
+packages = ["tf_fanout"]

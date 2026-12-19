@@ -1,0 +1,17 @@
+# Replace both model IDs with names served by your Chat Completions endpoint.
+# To use a different provider for backup, give it separate URL and key variables.
+default = "primary"
+parallelism = 2
+probe_seconds = 90
+
+[routes.primary]
+backend = "chat"
+model = "your-primary-model"
+url_env = "FANOUT_URL"
+key_env = "FANOUT_KEY"
+
+[routes.backup]
+backend = "chat"
+model = "your-backup-model"
+url_env = "FANOUT_URL"
+key_env = "FANOUT_KEY"

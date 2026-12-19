@@ -1,0 +1,4 @@
+Question: How long does the team plan retain audit logs?
+Expected: 90 days
+Retrieved: The starter plan retains audit logs for 30 days.
+Answer: 30 days

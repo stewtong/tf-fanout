@@ -1,0 +1,9 @@
+# Single public API route. Supply the endpoint and key through the environment.
+default = "flash"
+parallelism = 4
+
+[routes.flash]
+backend = "chat"
+model = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+url_env = "TF_CHAT_URL"
+key_env = "NEBIUS_API_KEY"

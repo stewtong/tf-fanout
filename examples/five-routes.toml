@@ -1,0 +1,30 @@
+# Replace the model IDs and provider with values from your Codex setup.
+# Order matters. An eligible probe failure advances to the next route.
+default = "primary"
+parallelism = 4
+probe_seconds = 90
+
+[routes.primary]
+backend = "codex"
+model = "model-1"
+provider = "example"
+
+[routes.second]
+backend = "codex"
+model = "model-2"
+provider = "example"
+
+[routes.third]
+backend = "codex"
+model = "model-3"
+provider = "example"
+
+[routes.fourth]
+backend = "codex"
+model = "model-4"
+provider = "example"
+
+[routes.last]
+backend = "codex"
+model = "model-5"
+provider = "example"
