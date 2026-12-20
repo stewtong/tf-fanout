@@ -296,6 +296,11 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(json.loads(self.invoke("--dry-run", "-j", "all"))["parallelism"], 3)
         self.assertFalse((self.cwd / ".tf-fanout").exists())
 
+    def test_reject_hard_link_before_probe(self):
+        os.link(self.cwd / "a.txt", self.cwd / "alias.txt")
+        self.assertIn("hard link", self.invoke(expected=2))
+        self.assert_clean()
+
     def test_reject_before_probe(self):
         for flags in (
             ("-j", "0"),

@@ -5,7 +5,7 @@ import re
 from dataclasses import replace
 from hashlib import sha256
 
-from .jobs import MAX_BYTES
+from .jobs import MAX_BYTES, MAX_PATCH_BYTES
 
 HUNK = re.compile(r"@@ -([0-9]{1,6})(?:,([0-9]{1,6}))? \+([0-9]{1,6})(?:,([0-9]{1,6}))? @@")
 
@@ -45,7 +45,7 @@ def apply_diff(text, diff, key):
     if (
         not diff.startswith(header)
         or not diff.endswith("\n")
-        or len(diff.encode()) > 64_000
+        or len(diff.encode()) > MAX_PATCH_BYTES
         or "\r" in diff
         or "\0" in diff
     ):

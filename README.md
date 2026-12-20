@@ -92,7 +92,7 @@ If a job failed a check or request (`HOLD`) or never ran (`NOT_STARTED`), [inspe
 
 Suppose you want to raise a default timeout from 10 to 20 seconds. Which callers inherit it? Which set their own limit?
 
-[Set up the timeout example](docs/changes.md) with the current branch installed. The v0.3.0 tag only supports reading. Preview a job that gives the worker both files and allows a proposal for just one.
+[Set up the timeout example](docs/changes.md) with v0.4.0 installed. Preview a job that gives the worker both files and allows a proposal for just one.
 
 ```sh
 tf-fanout propose --goal 'Raise the default to 20. Identify callers with overrides.' \
@@ -171,6 +171,16 @@ I’d time a few batches on your own files before raising the worker limit. On D
 I timed [each batch](benchmarks/README.md) from CLI launch to exit, including the availability check. The median batch took 46.73 seconds at the supplied limit of four workers. The two fastest medians were 15.94 seconds at `-j 24` and 19.80 seconds at `-j 8`. The three batches at `-j 24` ranged from 10.33 to 25.04 seconds, a wider spread than the gap between medians. At both `-j 8` and `-j 24`, 69 of 72 jobs reached `REVIEW` with the right sum and both quotes. The other three at each limit had an extra JSON field and stayed on `HOLD`.
 
 ## Compatibility and testing
+
+| v0.4.0 command | macOS | Linux |
+|---|---|---|
+| Read files and check quotes | Yes | Yes |
+| `propose` a patch | Yes | Yes |
+| `execute` a named Python check | Requires framework CPython and `sandbox-exec` | Unavailable |
+
+I tested the [timeout example](docs/changes.md) on macOS with Python 3.12.13. For the Token Factory HTTPS run, I set `model` in the demo’s `tf-fanout.toml` to `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`. The starter uses standard Flash. GPT-6.2 Sol through Codex CLI 0.178.0 proposed the same patch as the Fast model. The local check failed on the original value of 10 and passed on the proposed value of 20. The checkout stayed unchanged.
+
+### Earlier read tests
 
 For v0.3.0, I ran the two evaluation jobs through Token Factory and through standard Codex workers on macOS. Both runs produced the expected answers and quotes. Fresh Codex and Claude Code sessions previewed the jobs using the installed CLI. I tested the cross-provider example against local HTTPS fixtures, including a 503 followed by a 429 and a third route that passed. No requests went to OpenRouter or Fireworks.
 

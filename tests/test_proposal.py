@@ -12,6 +12,14 @@ from tf_fanout import cli, jobs, proposal, sandbox
 
 
 class DiffTests(unittest.TestCase):
+    def test_diff_limit_counts_utf8_bytes(self):
+        prefix = "--- S1\n+++ S1\n@@ -1 +1 @@\n-a\n+"
+        line = "x" * (64_000 - len(prefix) - 1)
+        result, _ = proposal.apply_diff("a\n", prefix + line + "\n", "S1")
+        self.assertEqual(result, (line + "\n").encode())
+        with self.assertRaises(ValueError):
+            proposal.apply_diff("a\n", prefix + line[1:] + "é\n", "S1")
+
     def test_preserves_suffix(self):
         header = "--- S1\n+++ S1\n"
         text = "one\ntwo\nthree\n"
@@ -41,7 +49,6 @@ class DiffTests(unittest.TestCase):
             valid.replace("-1", "-1,2"),
             valid.replace("+b", "+a"),
             valid.replace("+b", "+\0"),
-            valid.replace("+b", "+" + "x" * 64_000),
             valid + "@@ -1 +1 @@\n-a\n+c\n",
             valid + valid,
             valid + "new mode 100755\n",
@@ -66,6 +73,12 @@ class CheckTests(unittest.TestCase):
         )
         (self.folder / "test.py").write_text('assert open("app.py").read().strip() == "TIMEOUT = 20"')
         self.args = ["execute", "--manifest", str(self.manifest), "--check", "timeout", "app.py"]
+
+    def test_patch_limit_only_in_proposal_prompt(self):
+        (job,) = jobs.prepare(Path.cwd(), [["job", "app.py"]])
+        (edit,) = proposal.assign(Path.cwd(), [job], ["app.py"])
+        self.assertIn("64,000 UTF-8 bytes", edit.prompt("change", ""))
+        self.assertNotIn("64,000", job.prompt("read", ""))
 
     def test_reject_links_and_read_schema_extensions(self):
         (job,) = jobs.prepare(Path.cwd(), [["job", "app.py"]])

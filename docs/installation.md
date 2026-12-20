@@ -2,10 +2,10 @@
 
 You need Git and Python 3.11 or later with `venv` and `pip`. The CLI has no third-party runtime dependencies. The HTTPS examples work without Codex, Claude Code or a local model server.
 
-If you already cloned the repository for the [quickstart](../README.md#quickstart), start in that checkout and skip the clone.
+For a reproducible install, clone v0.4.0. If you already cloned the repository for the [quickstart](../README.md#quickstart), you can use that checkout to follow the default branch instead.
 
 ```sh
-git clone https://github.com/stewtong/tf-fanout.git
+git clone --branch v0.4.0 --depth 1 https://github.com/stewtong/tf-fanout.git
 cd tf-fanout
 ```
 
@@ -21,7 +21,7 @@ tf-fanout --help
 
 You should see `--goal`, `--job` and `--dry-run` in the help output. In a new shell, activate the environment again from the checkout with `. .venv/bin/activate`. After updating the checkout, rerun `python3 -m pip install .`.
 
-For a pinned install of v0.3.0, use the [release checkout](https://github.com/stewtong/tf-fanout/tree/v0.3.0) instead of the moving default branch. In a fresh directory, start with `git clone --branch v0.3.0 --depth 1 https://github.com/stewtong/tf-fanout.git` and follow the same virtual environment steps. On a Mac, check `python3 --version` in the shell that will create the environment. The system interpreter can be older than the one in your usual shell.
+If you’re upgrading from v0.3.0, use a fresh checkout for the new commands. Reads and patch proposals work on macOS and Linux. [Running a local check](changes.md#run-a-check-you-control-on-macos) requires a Mac with a framework build of CPython and `sandbox-exec`.
 
 ## Compare two failed evaluations
 

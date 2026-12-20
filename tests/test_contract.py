@@ -67,15 +67,21 @@ class ContractTests(unittest.TestCase):
         for invalid in ["truncated", "null", "[]", '{"answer":"OK","evidence":[{}]}']:
             self.assertFalse(job.validate(invalid))
 
-    def test_reject_indirection_and_protected_inputs(self):
+    def test_reject_hard_links_before_and_after_preparation(self):
+        (job,) = jobs.prepare(self.root, [["job", "one"]])
         os.link(self.root / "one", self.root / "hard")
+        self.assertFalse(job.sources["S1"].unchanged())
+        for name in ("one", "hard"):
+            with self.assertRaisesRegex(ValueError, "hard link"):
+                jobs.prepare(self.root, [["job", name]])
+
+    def test_reject_indirection_and_protected_inputs(self):
         (self.root / "soft").symlink_to("one")
         for leaf in [".env.local", "private.pem", "binary", "big"]:
             (self.root / leaf).write_text("data")
         (self.root / "big").write_bytes(b"x" * jobs.MAX_BYTES)
         (self.root / "binary").write_bytes(b"\x00")
         for leaf in (
-            "hard",
             "soft",
             ".env.local",
             "private.pem",

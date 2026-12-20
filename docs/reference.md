@@ -27,7 +27,7 @@ The command line overrides the configuration. The supplied `tf-fanout.toml` sets
 
 Use relative paths under the working directory. Each job accepts one to eight nonempty UTF-8 files totaling at most 128,000 bytes. Assign each file once. Job names must be unique even when you ignore case. Use up to 64 ASCII letters, digits, underscores or hyphens, starting with a letter or digit.
 
-**Check what the provider can see.** tf-fanout rejects symlinks, duplicate files and [sensitive paths](../tf_fanout/jobs.py) such as `.env` and `.ssh/`. It does not scan file contents for secrets. The Codex read-only sandbox may permit reads outside a job’s files. By the time [the audit](#codex-session-checks) flags unexpected tool use, the provider may already have received the text.
+**Check what the provider can see.** tf-fanout rejects symlinks, hard links, duplicate files and [sensitive paths](../tf_fanout/jobs.py) such as `.env` and `.ssh/`. It does not scan file contents for secrets. The Codex read-only sandbox may permit reads outside a job’s files. By the time [the audit](#codex-session-checks) flags unexpected tool use, the provider may already have received the text.
 
 The prompt includes the goal, context and full text of the worker’s assigned files. Codex can also send project instructions from `AGENTS.md`. Before launching, verify that every eligible provider, including fallbacks, may receive that material. Use `--dry-run` to check the `routes` order, `parallelism` limit and `inputs` for each job. Each input shows a relative path and byte count. `targets` reports the backend and model, whether required settings are present and, for HTTPS routes, the URL and key variable names plus the host and port of a configured URL. Codex launchers resolve their own destinations. Check every full endpoint separately. Keep previews private if filenames or service names are sensitive.
 
@@ -141,6 +141,8 @@ Each remaining line describes a probe or worker. Probes come first. Workers use 
 Input includes cached tokens. Output includes any reasoning tokens the provider counts there. Missing or inconsistent counts can appear as `null`. A failed call can still cost money. The export cannot see retries inside a provider or launcher. An export error returns a nonzero exit code. Check the existing results before you run another batch.
 
 ## Test coverage
+
+See the [v0.4.0 compatibility table](../README.md#compatibility-and-testing) for the live proposal and check tests. The earlier runs below cover read jobs.
 
 On December 18, 2026, we installed the CLI from source in clean virtual environments on Linux (x86-64, Python 3.12.3) and macOS (Python 3.14.5). The offline suite passed on both systems. We also ran it on macOS with Python 3.11.15, 3.12.13 and 3.13.13.
 

@@ -9,6 +9,7 @@ from pathlib import Path
 from .config import NAME
 
 MAX_BYTES = 128_000
+MAX_PATCH_BYTES = 64_000
 DENIED = {
     ".git",
     ".ssh",
@@ -47,6 +48,7 @@ class Source:
             return (
                 self.path.resolve() == self.path
                 and stat.S_ISREG(info.st_mode)
+                and info.st_nlink == 1
                 and (info.st_dev, info.st_ino) == self.identity
                 and info.st_size <= MAX_BYTES
                 and sha256(self.path.read_bytes()).hexdigest() == self.digest
@@ -75,6 +77,7 @@ class Job:
             instructions = (
                 "Return exactly answer, evidence (array of objects with source and quote strings), "
                 "and patch (one unified diff string, LF including final newline, no other headers). "
+                f"Keep the diff, including headers, within {MAX_PATCH_BYTES:,} UTF-8 bytes. "
                 f"Only change {self.editable}. Use accurate positions, counts and matching context. "
                 f'Example patch value: "--- {self.editable}\\n+++ {self.editable}\\n'
                 '@@ -1 +1 @@\\n-old\\n+new\\n". '
@@ -146,6 +149,8 @@ def prepare(root, groups):
             identity = (info.st_dev, info.st_ino)
             if identity in seen or not stat.S_ISREG(info.st_mode):
                 raise ValueError("each regular input may be assigned only once")
+            if info.st_nlink != 1:
+                raise ValueError("use an independent copy instead of a hard link")
             seen.add(identity)
             with path.open("rb") as stream:
                 data = stream.read(remaining + 1)

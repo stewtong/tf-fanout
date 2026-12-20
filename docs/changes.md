@@ -1,6 +1,6 @@
 # Check a timeout change without touching your checkout
 
-[Install the current branch](installation.md) and activate its virtual environment. Start in the checkout with a reviewed `tf-fanout.toml`. The example creates a fresh project outside it. Keep the same shell open.
+[Install tf-fanout v0.4.0](installation.md) and activate its virtual environment. Start in the checkout with a reviewed `tf-fanout.toml`. The example creates a fresh project outside it. Keep the same shell open.
 
 ```sh
 demo=$(mktemp -d "${TMPDIR:-/tmp}/timeout.XXXXXXXX") &&
