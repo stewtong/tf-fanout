@@ -24,7 +24,7 @@ You can also run the Python CLI directly. Each read-only job gets one to eight t
 
 I use [Nebius Token Factory](https://docs.tokenfactory.nebius.com/quickstart). You can [configure another Chat Completions endpoint](docs/providers.md) or [run Codex CLI workers](docs/reference.md#use-your-own-models). The CLI has no third-party runtime dependencies.
 
-[Try two logs](#quickstart) · [Use your coding agent](#use-codex-or-claude-code) · [Choose a provider](docs/providers.md) · [Compare token use and time](benchmarks/matched.md)
+[Try two logs](#quickstart) · [Use your coding agent](#use-codex-or-claude-code) · [Choose a provider](docs/providers.md) · [Compare token use and time](#benchmarks)
 
 ## Quickstart
 
@@ -135,7 +135,19 @@ To [add a fallback model](docs/installation.md#add-a-fallback-model), list your 
 
 ## Benchmarks
 
-**Reading less in the frontier session took more time.** In [six paired runs on six long synthetic logs](benchmarks/matched.md), GPT-6.2 Sol used 68% fewer input tokens when it reviewed DeepSeek's answers and quotes. At the reference rates, the estimated cost across both models fell from $0.5835 to $0.1595 over six batches. Median time per batch rose from 5.99 to 15.88 seconds. Both methods got the same six decisions right in every run. On short logs, fan-out was slower and the cost comparison varied between series.
+**Fan-out cost less and took longer on six long synthetic retrieval logs.** I asked each model to find the current retention policy in each log. In one run it read all six logs itself. In the other it got answers and quotes from up to four DeepSeek workers at a time.
+
+I ran six pairs per model with reasoning effort set to High, then repeated the experiment with the [runner](benchmarks/matched.py). Read each pair of numbers as **first experiment → retest**. Savings include the workers and use estimated token costs.
+
+| Coordinator | Cost reduction | Increase in median batch time (s) | Correct with workers out of 36 |
+|---|---:|---:|---:|
+| GPT-6.3 Astra | 87% → 84% | 5.21 → 4.13 | 36 → 36 |
+| GPT-6.2 Sol | 81% → 84% | 5.95 → 6.53 | 36 → 36 |
+| Claude Fable 5.2 | 93% → 93% | 6.21 → 7.04 | 36 → 30 |
+
+Each coordinator scored 36/36 across six solo batches of long logs in each experiment. Fable wrapped one fan-out reply in Markdown during the retest, so the JSON scorer rejected all six answers in that batch. Every batch repeats the same six decisions. In the first experiment, over 99% of the workers’ long-log input tokens came from cache. Your savings will depend on how much text repeats.
+
+[Check the costs, scores and timing or run the High benchmark](benchmarks/high.md). The [Medium results for Sol and Astra](benchmarks/matched.md) include a case where the workers cost more than they saved on short logs.
 
 ### Choosing a worker limit
 
