@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 
-from . import chat, config, guard, worker
+from . import chat, config, guard, proposal, worker
 from .jobs import prepare
 from .usage import Export
 
@@ -83,10 +83,18 @@ def dispatch(root, run, jobs, route, limit, goal, context, stop, job_timeout=Non
                 log["reason"] = "source_changed"
                 stop.set()
             elif result.reason == "ok":
-                if log.get("answer_sha256") == result.digest and raw and job.validate(raw.decode()):
-                    log["status"] = "REVIEW"
-                else:
+                if log.get("answer_sha256") != result.digest or not raw or not job.validate(raw.decode()):
                     log["reason"] = "invalid_evidence"
+                elif job.editable:
+                    try:
+                        meta, patch, _ = proposal.materialize(root, job, raw)
+                    except ValueError:
+                        log["reason"] = "invalid_patch"
+                    else:
+                        (run / f"{job.name}.patch").write_bytes(patch)
+                        log.update(proposal=meta, status="REVIEW")
+                else:
+                    log["status"] = "REVIEW"
         except guard.EmergencyStop as exc:
             stop.set()
             log.update(reason=str(exc), status="NOT_STARTED")
@@ -145,6 +153,8 @@ def batch(args):
     if not args.goal.strip():
         raise ValueError("provide a nonempty goal")
     jobs = prepare(root, args.job)
+    if getattr(args, "edit", None):
+        jobs = proposal.assign(root, jobs, args.edit)
     requested = args.parallelism if args.parallelism is not None else cfg.parallelism
     limit = len(jobs) if requested == "all" else min(len(jobs), requested)
     plan = {
@@ -161,6 +171,8 @@ def batch(args):
         },
         "targets": {r.name: target(r, args.dry_run) for r in routes},
     }
+    if jobs[0].editable:
+        plan["edits"] = {j.name: str(j.sources[j.editable].path.relative_to(root)) for j in jobs}
     if args.dry_run:
         print(json.dumps(plan, indent=2))
         return 0
@@ -210,8 +222,24 @@ def parallelism(value):
     return int(value)
 
 
-def main(argv=None):
-    p = argparse.ArgumentParser(prog="tf-fanout", description=__doc__, allow_abbrev=False)
+def parse(argv):
+    mode = argv[0] if argv and argv[0] in ("propose", "execute") else None
+    p = argparse.ArgumentParser(
+        prog="tf-fanout" + (" " + mode if mode else ""),
+        description=__doc__,
+        epilog="See also tf-fanout propose --help and tf-fanout execute --help." if not mode else None,
+        allow_abbrev=False,
+    )
+    if mode == "execute":
+        from .checks import run
+
+        p.add_argument("--manifest", required=True, type=Path, help="trusted external TOML file")
+        p.add_argument("--check", required=True, help="named isolated Python check")
+        p.add_argument("--proposal", type=Path, help="reviewed NAME.checks.json in a local run directory")
+        p.add_argument("files", nargs="+", help="snapshot inputs in original job order")
+        return run(p.parse_args(argv[1:]))
+    if mode == "propose":
+        p.add_argument("--edit", action="append", required=True, help="one editable input per job")
     p.add_argument("--config", type=Path, default=Path("tf-fanout.toml"))
     p.add_argument("--goal", required=True)
     p.add_argument("--context", default="")
@@ -237,12 +265,16 @@ def main(argv=None):
     p.add_argument(
         "--export-usage", action="store_true", help="write local usage.jsonl with model and route labels"
     )
-    args = p.parse_args(argv)
+    args = p.parse_args(argv[1:] if mode else argv)
     # poll() accepts a signed 32-bit timeout in milliseconds.
     if args.job_timeout is not None and not 0 < args.job_timeout <= 2_147_483:
         p.error("--job-timeout requires a positive number of seconds up to 2147483")
+    return batch(args)
+
+
+def main(argv=None):
     try:
-        return batch(args)
+        return parse(sys.argv[1:] if argv is None else argv)
     except (ValueError, OSError, RuntimeError) as exc:
         # Malformed config and input errors can include sensitive values.
         message = str(exc) if type(exc) in (ValueError, guard.EmergencyStop) else type(exc).__name__

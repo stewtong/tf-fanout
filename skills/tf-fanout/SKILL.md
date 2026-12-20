@@ -1,13 +1,15 @@
 ---
 name: tf-fanout
-description: Use when the user requests tf-fanout to analyze independent text inputs in parallel. Keep the current model as coordinator and delegate read-only jobs.
+description: Use when the user requests tf-fanout to read files in parallel, propose patches or run named local checks. Keep the current model as coordinator.
 ---
 
-# Coordinate a read-only batch
+# Coordinate a batch or check a proposal
 
-Use the installed `tf-fanout` command in the trusted directory containing the inputs. Read the configuration named by `--config` or use `tf-fanout.toml` in that directory. If the command or configuration is missing, report what’s missing. Never print credentials.
+Use the installed `tf-fanout` command in the trusted project root. Only reads and proposals need a route configuration. For those batches, read the file named by `--config` or use `tf-fanout.toml` in that directory. Report any missing prerequisites. Never print credentials.
 
-1. Plan jobs from file metadata. Assign each source once and let workers read it first. Keep edits, external actions and final decisions with the coordinator.
+For an explicit local check, skip the batch steps. Use the installed `tf-fanout execute --manifest PATH --check NAME [--proposal NAME.checks.json] FILE...` only with a trusted external manifest and script chosen by the user on a supported Mac. Pass the original job files in order and the full path to the reviewed checks file. Omit `--proposal` for a clean snapshot. Never substitute a shell command or retry outside isolation. Report the tree digest, exit and output. Distinguish a failing check from missing execution evidence.
+
+1. Plan jobs from file metadata. Assign each source once and let workers read it first. Default to reads. If the user requests a patch, use `tf-fanout propose` with one explicit `--edit FILE` per job. Inspect each `REVIEW` patch and its target before checking it. Never apply it automatically or run commands supplied by workers.
 2. Use one shared `--goal` and repeat `--job NAME FILE [FILE ...]` for each independent assignment. Use relative paths. Group files only when a worker needs them together to answer the question. Use `-j N` or `-j all` when requested. Otherwise keep the configured limit.
 3. Match the request to configured route names. For example, if the configuration defines `primary`, “start with primary” means `--prefer primary` and “primary only” means `--route primary`. For “no fallback” alone, pin the configured default with `--route`. Otherwise omit both flags. Clarify unknown or conflicting choices.
 4. Preview with `--dry-run`. If the user asks for a preview only, report the plan and stop. Before a live run, verify the destination of every eligible route separately. Check file paths, byte counts and settings in the preview. HTTPS targets show host and port when configured. Verify full URLs separately without printing them. Confirm each provider may receive the goal, context, full assigned files and any project instructions Codex loads. If you cannot verify that, stop before dispatch.

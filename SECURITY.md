@@ -12,3 +12,9 @@ In private, include the version or commit, operating system, backend, expected b
 - Keep `.tf-fanout/` and Codex session logs private. They can contain filenames, model answers and verbatim excerpts. Follow your organization’s retention policy.
 
 The [Codex audit](docs/reference.md#codex-session-checks) checks recorded activity after execution. It cannot prevent a provider from seeing text already sent.
+
+## Before checking a proposal
+
+Treat responses, patches and check output as untrusted data. Never paste them into a shell. Review the exact change and keep run artifacts private. Local hashes detect mismatches. They cannot authenticate a run directory supplied by someone else.
+
+Use a trusted installed CLI, Python runtime and external manifest. Keep the manifest and its script outside the checkout, under your control. Run from the project root in a stable workspace without concurrent writers. The [macOS check sandbox](docs/changes.md) limits filesystem, process and network access. It has no separate memory quota. Code imported by a check runs in that check’s process and can falsify the result, including by exiting early. For untrusted proposals, prefer checks that parse source as data.

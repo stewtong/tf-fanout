@@ -61,6 +61,10 @@ else:
         {"source": k, "quote": "wrong" if scenario == "invent" else v} for k, v in payload["sources"].items()
     ]
     answer = json.dumps({"answer": "ok", "evidence": quotes})
+    if "editable" in payload:
+        target = "../outside" if scenario == "escape" else payload["editable"]
+        patch = f"--- {target}\n+++ {target}\n@@ -1 +1 @@\n-TIMEOUT = 10\n+TIMEOUT = 20\n"
+        answer = json.dumps({"answer": "changed default", "evidence": quotes, "patch": patch})
     if scenario == "duplicate":
         answer = '{"answer":"conflicting",' + answer[1:]
     if scenario == "success":

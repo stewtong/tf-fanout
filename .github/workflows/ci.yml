@@ -27,4 +27,7 @@ jobs:
           python -m pip install '.[dev]'
           ruff check .
           ruff format --check .
+      - name: Require a framework build for the macOS isolation tests
+        if: matrix.os == 'macos-latest' && matrix.python == '3.12'
+        run: python -c 'import sys, pathlib; assert (pathlib.Path(sys.base_prefix) / "Python").is_file()'
       - run: python -m unittest discover -s tests -v

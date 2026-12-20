@@ -25,7 +25,7 @@ class CommandTests(unittest.TestCase):
         fake.chmod(0o700)
         (self.cwd / "empty").mkdir()
 
-    def invoke(self, *flags, scenario="", expected=0, path=None, env=None):
+    def invoke(self, *flags, scenario="", expected=0, path=None, env=None, args=None):
         environment = {
             "PATH": path
             if path is not None
@@ -41,6 +41,8 @@ class CommandTests(unittest.TestCase):
             "-B",
             "-m",
             "tf_fanout",
+        ]
+        cmd += args or [
             "--goal",
             "read",
             "--job",
@@ -65,6 +67,68 @@ class CommandTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, expected, result.stdout)
         return result.stdout
+
+    def test_propose(self):
+        target = self.cwd / "timeout.py"
+        target.write_text("TIMEOUT = 10\nRETRIES = 3\n")
+        args = [
+            "propose",
+            "--goal",
+            "double timeout",
+            "--job",
+            "fix",
+            "a.txt",
+            "timeout.py",
+            "--edit",
+            "timeout.py",
+        ]
+        self.invoke(args=args + ["--edit", "a.txt"], expected=2)
+        self.invoke(args=args + ["--job", "again", "timeout.py"], expected=2)
+        self.assertFalse((self.cwd / "trace").exists())
+        for scenario in ("escape", "invent", "tool"):
+            self.assertIn("HOLD", self.invoke(args=args, scenario=scenario, expected=1))
+        self.assertFalse(list(self.cwd.glob(".tf-fanout/run-*/*.patch")))
+        self.assertIn("REVIEW", self.invoke(args=args))
+        (patch,) = self.cwd.glob(".tf-fanout/run-*/fix.patch")
+        self.assertTrue(patch.read_text().startswith("--- a/timeout.py\n+++ b/timeout.py\n"))
+        self.assertEqual(target.read_text(), "TIMEOUT = 10\nRETRIES = 3\n")
+        receipt = patch.with_suffix(".checks.json")
+        from tf_fanout import checks, jobs
+
+        root = self.cwd.resolve()
+        (job,) = jobs.prepare(root, [["fix", "a.txt", "timeout.py"]])
+        self.assertEqual(checks.rebuild(root, job, receipt.resolve())[1], b"TIMEOUT = 20\nRETRIES = 3\n")
+        if sys.platform == "darwin" and (Path(sys.base_prefix) / "Python").is_file():
+            with tempfile.TemporaryDirectory() as tmp:
+                manifest = Path(tmp).resolve() / "checks.toml"
+                manifest.write_text(
+                    f'[checks.fix]\npython="{Path(sys.executable).resolve()}"\nscript="verify.py"\ntimeout=5\n'
+                )
+                manifest.with_name("verify.py").write_text(
+                    r'assert open("timeout.py").read() == "TIMEOUT = 20\nRETRIES = 3\n"'
+                )
+                result = self.invoke(
+                    args=[
+                        "execute",
+                        "--manifest",
+                        str(manifest),
+                        "--check",
+                        "fix",
+                        "--proposal",
+                        str(receipt.resolve()),
+                        "a.txt",
+                        "timeout.py",
+                    ]
+                )
+                self.assertEqual(json.loads(result)["changed"], ["timeout.py"])
+                self.assertEqual(target.read_text(), "TIMEOUT = 10\nRETRIES = 3\n")
+        for file in (target, patch, patch.with_suffix(".answer.txt"), receipt):
+            data = file.read_bytes()
+            file.write_bytes(data + b"x")
+            (changed,) = jobs.prepare(root, [["fix", "a.txt", "timeout.py"]])
+            with self.assertRaises(ValueError):
+                checks.rebuild(root, changed, receipt.resolve())
+            file.write_bytes(data)
 
     def trace(self):
         return (self.cwd / "trace").read_text().splitlines()

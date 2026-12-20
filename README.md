@@ -24,7 +24,7 @@ You can also run the Python CLI directly. Each read-only job gets one to eight t
 
 I use [Nebius Token Factory](https://docs.tokenfactory.nebius.com/quickstart). You can [configure another Chat Completions endpoint](docs/providers.md) or [run Codex CLI workers](docs/reference.md#use-your-own-models). The CLI has no third-party runtime dependencies.
 
-[Try two logs](#quickstart) · [Use your coding agent](#use-codex-or-claude-code) · [Choose a provider](docs/providers.md) · [Compare token use and time](#benchmarks)
+[Try two logs](#quickstart) · [Review a patch](#review-a-patch) · [Use your coding agent](#use-codex-or-claude-code) · [Choose a provider](docs/providers.md) · [Compare token use and time](#benchmarks)
 
 ## Quickstart
 
@@ -88,6 +88,21 @@ Open `summary.json` in the `.tf-fanout/run-…` directory the CLI prints. `REVIE
 
 If a job failed a check or request (`HOLD`) or never ran (`NOT_STARTED`), [inspect the reason](docs/reference.md#review-results-and-handle-interruptions) before comparing the runs. If no summary appears, check the availability record in `readiness.json` or the [setup errors](docs/installation.md#troubleshooting).
 
+## Review a patch
+
+Suppose you want to raise a default timeout from 10 to 20 seconds. Which callers inherit it? Which set their own limit?
+
+[Set up the timeout example](docs/changes.md) with the current branch installed. The v0.3.0 tag only supports reading. Preview a job that gives the worker both files and allows a proposal for just one.
+
+```sh
+tf-fanout propose --goal 'Raise the default to 20. Identify callers with overrides.' \
+  --job fix settings.py callers.py --edit settings.py --dry-run
+```
+
+Removing `--dry-run` sends both files to the selected provider. On `REVIEW`, inspect `fix.patch` alongside the quotes. The worker returns text. The CLI checks the diff against the original file and leaves your checkout alone.
+
+With `tf-fanout execute` on a supported Mac, you can run a Python check you control against the original files and then the proposal. The CLI runs the check in a sandbox without contacting a model. You decide whether to apply the change.
+
 ## Use Codex or Claude Code
 
 [Install the CLI](docs/installation.md) and [add the project skill](docs/installation.md#use-codex-or-claude-code) and start a fresh session in the demo project. Your current model coordinates the work. The model in `tf-fanout.toml` reads the files.
@@ -135,7 +150,7 @@ To [add a fallback model](docs/installation.md#add-a-fallback-model), list your 
 
 ## Benchmarks
 
-**Fan-out cost less and took longer on six long synthetic retrieval logs.** I asked each model to find the current retention policy in each log. In one run it read all six logs itself. In the other it got answers and quotes from up to four DeepSeek workers at a time.
+**Fan-out cost less and took longer on six long synthetic retrieval logs.** I asked each model to find the current retention policy in each log. In one run it read all six logs itself. In the other it got answers and quotes from up to four DeepSeek workers at a time. These comparisons measured read jobs over the direct API. They exclude patch proposals and local checks.
 
 I ran six pairs per model with reasoning effort set to High, then repeated the experiment with the [runner](benchmarks/matched.py). Read each pair of numbers as **first experiment → retest**. Savings include the workers and use estimated token costs.
 

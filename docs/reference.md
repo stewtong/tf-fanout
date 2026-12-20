@@ -2,6 +2,16 @@
 
 [Install the CLI](installation.md) to run `tf-fanout` from your project directory. From the checkout you can also use `python3 -m tf_fanout` with the same arguments. Both require Python 3.11 or later on macOS or Linux.
 
+## Choose what runs
+
+| Command | Who does the work | What to review |
+|---|---|---|
+| `tf-fanout --goal …` | Workers read the supplied text. | Answer and exact quotes |
+| `tf-fanout propose --edit FILE --goal …` | Workers return text including a diff. The CLI validates it in memory. | Answer, quotes and `NAME.patch` |
+| `tf-fanout execute --manifest PATH --check NAME FILE…` | The local runner starts one isolated Python check on macOS. No model call. | Exit status, output and snapshot hashes |
+
+Neither workers nor checks can apply a patch to your project through the CLI. See the [timeout walkthrough](changes.md) for the patch format, `--proposal`, isolation requirements and exit codes. The batch options below apply to reads and proposals.
+
 ## Set the batch size and check the inputs
 
 Give the batch one question with `--goal`. Use `--context` for background every worker needs. Each `--job NAME FILE [FILE ...]` starts a separate worker process when a slot opens.
@@ -89,7 +99,7 @@ Open the printed `.tf-fanout/run-…` directory. Treat it and any Codex history 
 | `HOLD` | Withhold the answer. Inspect the reason and any session ID in the checks file. |
 | `NOT_STARTED` | Before scheduling more work, check why dispatch stopped. |
 
-tf-fanout compares each source with its original snapshot and the answer with the worker’s recorded output. A mismatch prevents `REVIEW`. The response must contain exactly two fields, `answer` and `evidence`. Duplicate keys anywhere in the response, including inside evidence entries, produce `invalid_evidence`. For example, a worker reviewing [North](../examples/north.txt) could return this JSON.
+tf-fanout compares each source with its original snapshot and the answer with the worker’s recorded output. A mismatch prevents `REVIEW`. Reads require exactly two fields, `answer` and `evidence`. Proposals require a third field, `patch`. A diff that fails validation produces `invalid_patch`. Duplicate keys anywhere in the response, including inside evidence entries, produce `invalid_evidence`. For example, a worker reading [North](../examples/north.txt) could return this JSON.
 
 ```json
 {
@@ -103,7 +113,7 @@ tf-fanout compares each source with its original snapshot and the answer with th
 
 Source IDs start at `S1` in each job and follow file order. The checks file maps each ID to its path and SHA-256 digest. Every input needs at least one exact, nonempty quote. Even a short matching phrase can pass, so verify that the evidence supports the answer.
 
-If you see `invalid_evidence`, check the JSON structure as well as the quotes. For example, a worker that puts uncertainty in a third field instead of the answer will fail validation even if the total is right. A reason such as `http_529` records an HTTP error from the service. Neither case triggers automatic resubmission.
+If you see `invalid_evidence`, check the JSON structure as well as the quotes. For example, a worker that puts uncertainty in an extra field instead of the answer will fail validation even if the total is right. A reason such as `http_529` records an HTTP error from the service. Neither case triggers automatic resubmission.
 
 By default the CLI waits for each worker to finish. Set `--job-timeout 300` to allow each worker five minutes. Use a positive number of seconds up to 2,147,483. The timer starts after the process launches. Queue time and readiness checks are separate. The HTTPS client also has a 600-second socket timeout.
 
