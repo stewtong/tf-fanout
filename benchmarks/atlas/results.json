@@ -1,0 +1,268 @@
+{
+  "comparisons": {
+    "confirmation": {
+      "counts": [
+        [
+          46,
+          0,
+          1
+        ],
+        [
+          2,
+          7,
+          0
+        ],
+        [
+          0,
+          0,
+          3
+        ]
+      ],
+      "coverage_pairs": 55,
+      "coverage_pct": [
+        67.08920075764996,
+        71.64956612015435
+      ],
+      "median_s": [
+        88.78532086289488,
+        117.86905468604527
+      ],
+      "p95_s": [
+        180.281612503808,
+        195.50130403297953
+      ]
+    },
+    "exploratory": {
+      "counts": [
+        [
+          24,
+          5,
+          0
+        ],
+        [
+          2,
+          7,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "coverage_pairs": 38,
+      "coverage_pct": [
+        70.62687312687312,
+        75.4519092019092
+      ],
+      "median_s": [
+        88.45134688587859,
+        119.28079390991479
+      ],
+      "p95_s": [
+        164.21081105200574,
+        191.53360344911925
+      ]
+    },
+    "pilot_coordination": {
+      "counts": [
+        [
+          15,
+          1,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      "coverage_pairs": 0,
+      "coverage_pct": [],
+      "median_s": [
+        70.33449999999999,
+        143.8945
+      ],
+      "p95_s": [
+        171.932,
+        181.645
+      ]
+    },
+    "pilot_readers": {
+      "counts": [
+        [
+          18,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "coverage_pairs": 18,
+      "coverage_pct": [
+        51.885368625564695,
+        65.08435781720095
+      ],
+      "median_s": [
+        87.493,
+        142.452
+      ],
+      "p95_s": [
+        126.518,
+        181.645
+      ]
+    },
+    "targeting": {
+      "counts": [
+        [
+          27,
+          0,
+          0
+        ],
+        [
+          3,
+          10,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "coverage_pairs": 40,
+      "coverage_pct": [
+        76.26264707514707,
+        76.1278651903652
+      ],
+      "median_s": [
+        119.97266534145456,
+        123.99917790247127
+      ],
+      "p95_s": [
+        189.33710392587818,
+        201.81705105490983
+      ]
+    }
+  },
+  "studies": {
+    "confirmation": {
+      "astra": {
+        "failed": 47,
+        "graded": 56,
+        "held": 0,
+        "passes": 9,
+        "planned": 59,
+        "ungraded": 3,
+        "unstarted": 1
+      },
+      "standard": {
+        "failed": 48,
+        "graded": 55,
+        "held": 8,
+        "passes": 7,
+        "planned": 59,
+        "ungraded": 4,
+        "unstarted": 2
+      }
+    },
+    "pilot": {
+      "deepseek": {
+        "failed": 16,
+        "graded": 18,
+        "held": 0,
+        "passes": 2,
+        "planned": 20,
+        "ungraded": 2,
+        "unstarted": 1
+      },
+      "sol": {
+        "failed": 18,
+        "graded": 19,
+        "held": 0,
+        "passes": 1,
+        "planned": 20,
+        "ungraded": 1,
+        "unstarted": 0
+      },
+      "sol_glm": {
+        "failed": 16,
+        "graded": 17,
+        "held": 16,
+        "passes": 1,
+        "planned": 20,
+        "ungraded": 3,
+        "unstarted": 1
+      },
+      "sol_kimi": {
+        "failed": 17,
+        "graded": 19,
+        "held": 3,
+        "passes": 2,
+        "planned": 20,
+        "ungraded": 1,
+        "unstarted": 1
+      },
+      "sol_readers": {
+        "failed": 18,
+        "graded": 19,
+        "held": 6,
+        "passes": 1,
+        "planned": 20,
+        "ungraded": 1,
+        "unstarted": 1
+      }
+    },
+    "verification": {
+      "astra": {
+        "failed": 29,
+        "graded": 38,
+        "held": 0,
+        "passes": 9,
+        "planned": 40,
+        "ungraded": 2,
+        "unstarted": 0
+      },
+      "sol": {
+        "failed": 33,
+        "graded": 40,
+        "held": 0,
+        "passes": 7,
+        "planned": 40,
+        "ungraded": 0,
+        "unstarted": 0
+      },
+      "standard": {
+        "failed": 27,
+        "graded": 40,
+        "held": 10,
+        "passes": 13,
+        "planned": 40,
+        "ungraded": 0,
+        "unstarted": 0
+      },
+      "targeted": {
+        "failed": 30,
+        "graded": 40,
+        "held": 10,
+        "passes": 10,
+        "planned": 40,
+        "ungraded": 0,
+        "unstarted": 0
+      }
+    }
+  }
+}

@@ -141,6 +141,8 @@ To [add a fallback model](docs/installation.md#add-a-fallback-model), list your 
 
 ## Benchmarks
 
+**Repository questions.** In a [SWE Atlas study](benchmarks/atlas/README.md), Astra covered more required facts with two DeepSeek readers. On 55 matched questions it gave nine complete answers alone and seven with readers. The study used a separate research harness. The accompanying analysis runs offline.
+
 **Fan-out cost less and took longer on six long synthetic retrieval logs.** I asked each model to find the current retention policy in each log. In one run it read all six logs itself. In the other it got answers and quotes from up to four DeepSeek workers at a time. These comparisons measured read jobs over the direct API. They exclude patch proposals and local checks.
 
 I ran six pairs per model with reasoning effort set to High, then repeated the experiment with the [runner](benchmarks/matched.py). Read each pair of numbers as **first experiment → retest**. Savings include the workers and use estimated token costs.

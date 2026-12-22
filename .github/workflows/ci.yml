@@ -31,3 +31,6 @@ jobs:
         if: matrix.os == 'macos-latest' && matrix.python == '3.12'
         run: python -c 'import sys, pathlib; assert (pathlib.Path(sys.base_prefix) / "Python").is_file()'
       - run: python -m unittest discover -s tests -v
+      - run: python -m unittest discover -s benchmarks/atlas/shared -v
+      - run: python -B benchmarks/atlas/analyze.py
+      - run: python -B benchmarks/atlas/example.py
