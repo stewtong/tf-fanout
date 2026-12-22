@@ -70,6 +70,24 @@ class ContractTests(unittest.TestCase):
             self.assertFalse(job.validate(json.dumps({"answer": "absent", "evidence": evidence})))
         self.assertFalse(job.validate('{"status":"insufficient_evidence"}'))
 
+    def test_optional_gap_belongs_in_the_answer(self):
+        (self.root / "one").write_text("Signed count: 12")
+        (job,) = jobs.prepare(self.root, [["j", "one"]])
+        prompt = job.prompt("Report the signed count.", "Initials are optional.")
+        self.assertIn("If only optional details are missing", prompt)
+        self.assertIn("give the result and note the gaps in the answer field", prompt)
+        evidence = [{"source": "S1", "quote": "Signed count: 12"}]
+        reply = {"answer": "The signed count is 12. No initials are listed.", "evidence": evidence}
+        self.assertTrue(job.validate(json.dumps(reply)))
+        self.assertFalse(job.validate(json.dumps(reply | {"missing": "initials"})))
+
+    def test_complete_but_in_source_text(self):
+        text = "Review is complete but settlement is pending."
+        (self.root / "one").write_text(text)
+        (job,) = jobs.prepare(self.root, [["j", "one"]])
+        reply = {"answer": text, "evidence": [{"source": "S1", "quote": text}]}
+        self.assertTrue(job.validate(json.dumps(reply)))
+
     def test_reject_hard_links_before_and_after_preparation(self):
         (job,) = jobs.prepare(self.root, [["job", "one"]])
         os.link(self.root / "one", self.root / "hard")

@@ -91,7 +91,8 @@ class Job:
             "Otherwise return only one JSON object with a nonempty answer and evidence. "
             "Quote at least one exact nonempty substring from each source. "
             + instructions
-            + "Explain uncertainty in the answer. No Markdown fences.\n"
+            + "If only optional details are missing, give the result and note the gaps in the answer field. "
+            "Explain uncertainty in the answer. No Markdown fences.\n"
             + json.dumps(payload, ensure_ascii=False)
         )
 

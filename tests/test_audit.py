@@ -98,6 +98,13 @@ class AuditTests(unittest.TestCase):
         self.file.write_text("".join(json.dumps(history[key]) + "\n" for key in order), encoding="utf-8")
         return audit(self.session, route or self.route, self.cwd, self.prompt, self.answer)
 
+    def test_rejects_missing_or_duplicate_session_logs(self):
+        self.assertFalse(audit(self.session, self.route, self.cwd, self.prompt, self.answer))
+        self.assertTrue(self.run_audit(self.history()))
+        duplicate = self.file.with_name(f"rollout-copy-{self.session}.jsonl")
+        duplicate.write_bytes(self.file.read_bytes())
+        self.assertFalse(audit(self.session, self.route, self.cwd, self.prompt, self.answer))
+
     def test_accepts_stock_metadata(self):
         for omitted in (None, "tools", "config"):
             with self.subTest(omitted=omitted):
