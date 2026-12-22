@@ -83,8 +83,10 @@ def dispatch(root, run, jobs, route, limit, goal, context, stop, job_timeout=Non
                 log["reason"] = "source_changed"
                 stop.set()
             elif result.reason == "ok":
-                if log.get("answer_sha256") != result.digest or not raw or not job.validate(raw.decode()):
+                if log.get("answer_sha256") != result.digest or not raw:
                     log["reason"] = "invalid_evidence"
+                elif reason := job.evidence_error(raw.decode()):
+                    log["reason"] = reason
                 elif job.editable:
                     try:
                         meta, patch, _ = proposal.materialize(root, job, raw)
@@ -129,6 +131,7 @@ def dispatch(root, run, jobs, route, limit, goal, context, stop, job_timeout=Non
 
 def target(route, preview):
     info = {"backend": route.backend, "model": route.model}
+    info["tool_policy"] = "no_local_tools" if route.backend == "chat" else "codex_restrictions_and_audit"
     if route.backend == "chat":
         missing = [name for name in (route.url_env, route.key_env) if not os.environ.get(name)]
         info.update(url_env=route.url_env, key_env=route.key_env, missing=missing)

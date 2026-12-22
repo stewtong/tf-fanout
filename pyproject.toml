@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tf-fanout"
-version = "0.4.0"
+version = "0.4.1"
 description = "Parallel file analysis, patch proposals and local checks"
 requires-python = ">=3.11"
 readme = "README.md"

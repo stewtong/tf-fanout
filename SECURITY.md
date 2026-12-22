@@ -11,7 +11,7 @@ In private, include the version or commit, operating system, backend, expected b
 - Use files you can share with those providers. The CLI checks paths and file types. It does not detect secrets in the text.
 - Keep `.tf-fanout/` and Codex session logs private. They can contain filenames, model answers and verbatim excerpts. Follow your organization’s retention policy.
 
-The [Codex audit](docs/reference.md#codex-session-checks) checks recorded activity after execution. It cannot prevent a provider from seeing text already sent.
+Codex workers request [tool restrictions](docs/reference.md#codex-session-checks) at launch. A custom launcher or additional settings can leave tools available. The audit checks recorded activity after execution. It cannot prevent a provider from seeing text already sent. Use an isolated workspace without unrelated credentials or private files.
 
 ## Before checking a proposal
 

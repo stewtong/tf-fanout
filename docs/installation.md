@@ -2,10 +2,10 @@
 
 You need Git and Python 3.11 or later with `venv` and `pip`. The CLI has no third-party runtime dependencies. The HTTPS examples work without Codex, Claude Code or a local model server.
 
-For a reproducible install, clone v0.4.0. If you already cloned the repository for the [quickstart](../README.md#quickstart), you can use that checkout to follow the default branch instead.
+For a reproducible install, clone v0.4.1. If you already cloned the repository for the [quickstart](../README.md#quickstart), you can use that checkout to follow the default branch instead.
 
 ```sh
-git clone --branch v0.4.0 --depth 1 https://github.com/stewtong/tf-fanout.git
+git clone --branch v0.4.1 --depth 1 https://github.com/stewtong/tf-fanout.git
 cd tf-fanout
 ```
 
@@ -145,4 +145,4 @@ The first model to pass handles the entire batch. A missing key, rejected login 
 | `no verified route, no jobs dispatched` | Inspect `readiness.json`. Confirm the endpoint, model ID and access. A probe must return exactly `READY` apart from surrounding whitespace. |
 | `http_400` or `http_404` | Check the request format, model ID and full Chat Completions URL. The CLI stops on these probe errors. |
 | `http_401` or `http_403` | Verify the host, key variable name and account permissions. Never paste the key into a prompt. These errors also stop the probes. |
-| A job is on `HOLD` | Read its `.checks.json` file. Look for `timeout` or `invalid_evidence`. Repeated JSON keys fail the [response checks](reference.md#review-results-and-handle-interruptions). |
+| A job is on `HOLD` | Read its `.checks.json` file. For `insufficient_evidence`, compare the assigned files with the question to find what’s missing. For `invalid_evidence`, check the quotes and JSON. Repeated JSON keys fail the [response checks](reference.md#review-results-and-handle-interruptions). |

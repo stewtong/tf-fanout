@@ -85,7 +85,13 @@ key_env = "TF_CHAT_KEY"
 
 ### Codex session checks
 
-Both Codex backends request high reasoning effort and a read-only sandbox. Before accepting a Codex reply, tf-fanout checks the model, provider, working directory, sandbox, tool use and recorded reply against the persistent session log. Missing or unexpected records fail the audit. A failed probe audit stops dispatch. A failed job audit puts that answer on `HOLD`.
+Check `targets.<route>.tool_policy` in `--dry-run` for each eligible route. `no_local_tools` means the HTTPS client offers no local tools. `codex_restrictions_and_audit` means tf-fanout requests tool restrictions at launch and checks the session afterward. A preview starts no worker and cannot verify enforcement.
+
+For probes and jobs, both Codex backends request high reasoning effort and a read-only sandbox. The launch flags request that Codex disable its shell tool, code mode host, web search, apps, plugins, image viewer and sub-agents. Codex CLI 0.178.0 can still list tools even when it rejects a call. tf-fanout also requests that each named MCP server be disabled. It reads the top-level `mcp_servers` tables in the Codex home config and `.codex/config.toml` from the working directory through the nearest Git root. Outside Git it checks only the working directory for project settings.
+
+For standard Codex, tf-fanout also checks `<name>.config.toml` in the Codex home when the route explicitly names a profile. It skips profile files selected implicitly by the launcher. For the wrapper it checks `codex-tf.config.toml`. Unreadable, symlinked or malformed configs can stop a launch. Other configuration layers and custom wrappers can change which tools are available. Use a trusted launcher and check its configuration.
+
+Before accepting a Codex reply, tf-fanout checks the model, provider, working directory, sandbox, tool use and recorded reply against the persistent session log. Missing or unexpected records fail the audit. A failed probe audit stops dispatch. A failed job audit puts that answer on `HOLD`.
 
 Standard Codex CLI 0.178.0 can list available tools before a turn and confirm high reasoning effort after the prompt. The audit accepts each of these optional records once, in its expected position, only for that version of the `codex` backend. Other CLI versions that emit those records will fail the audit. A tool call, a tool result or an unrecognized response item still fails the audit.
 
@@ -112,6 +118,8 @@ tf-fanout compares each source with its original snapshot and the answer with th
 ```
 
 Source IDs start at `S1` in each job and follow file order. The checks file maps each ID to its path and SHA-256 digest. Every input needs at least one exact, nonempty quote. Even a short matching phrase can pass, so verify that the evidence supports the answer.
+
+When required evidence is missing or cut off, the worker can return only `{"status":"insufficient_evidence"}`. This puts the job on `HOLD` with reason `insufficient_evidence` and produces no patch. A worker can still report that an event never appears in a complete log. Check the log’s coverage before accepting that conclusion. Quote matching alone cannot establish completeness.
 
 If you see `invalid_evidence`, check the JSON structure as well as the quotes. For example, a worker that puts uncertainty in an extra field instead of the answer will fail validation even if the total is right. A reason such as `http_529` records an HTTP error from the service. Neither case triggers automatic resubmission.
 
@@ -142,7 +150,7 @@ Input includes cached tokens. Output includes any reasoning tokens the provider 
 
 ## Test coverage
 
-See the [v0.4.0 compatibility table](../README.md#compatibility-and-testing) for the live proposal and check tests. The earlier runs below cover read jobs.
+See the [v0.4.1 compatibility table](../README.md#compatibility-and-testing) for the live proposal and check tests. The earlier runs below cover read jobs.
 
 On December 18, 2026, we installed the CLI from source in clean virtual environments on Linux (x86-64, Python 3.12.3) and macOS (Python 3.14.5). The offline suite passed on both systems. We also ran it on macOS with Python 3.11.15, 3.12.13 and 3.13.13.
 

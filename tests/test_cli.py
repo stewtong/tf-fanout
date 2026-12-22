@@ -85,7 +85,7 @@ class CommandTests(unittest.TestCase):
         self.invoke(args=args + ["--edit", "a.txt"], expected=2)
         self.invoke(args=args + ["--job", "again", "timeout.py"], expected=2)
         self.assertFalse((self.cwd / "trace").exists())
-        for scenario in ("escape", "invent", "tool"):
+        for scenario in ("escape", "invent", "tool", "missing"):
             self.assertIn("HOLD", self.invoke(args=args, scenario=scenario, expected=1))
         self.assertFalse(list(self.cwd.glob(".tf-fanout/run-*/*.patch")))
         self.assertIn("REVIEW", self.invoke(args=args))
@@ -188,13 +188,53 @@ class CommandTests(unittest.TestCase):
         (self.cwd / "codex").rename(self.cwd / "codex-tf")
         cfg = self.cwd / "tf-fanout.toml"
         cfg.write_text(cfg.read_text().replace('backend = "codex"', 'backend = "codex-tf"'))
+        target = json.loads(self.invoke("--dry-run"))["targets"]["primary"]
+        self.assertEqual(target["tool_policy"], "codex_restrictions_and_audit")
         self.invoke("--route", "primary")
+        self.assertEqual(self.runfile("a.checks.json")["status"], "REVIEW")
+
+    def test_codex_controls_cover_probe_and_worker(self):
+        home = self.cwd / "history"
+        home.mkdir()
+        (self.cwd / ".codex").mkdir()
+        for path, name in (
+            (home / "config.toml", "user"),
+            (home / "reader.config.toml", "profile"),
+            (self.cwd / ".codex/config.toml", "project"),
+        ):
+            path.write_text(f'[mcp_servers.{name}]\ncommand="never-start"\n')
+        cfg = self.cwd / "tf-fanout.toml"
+        cfg.write_text(cfg.read_text().replace("[routes.primary]", '[routes.primary]\nprofile="reader"'))
+        plan = json.loads(self.invoke("--dry-run"))
+        self.assertTrue(
+            all(t["tool_policy"] == "codex_restrictions_and_audit" for t in plan["targets"].values())
+        )
+        self.assert_clean()
+        self.invoke("--route", "primary", scenario="servers")
+
+    def test_bad_codex_config_stops_before_probe(self):
+        home = self.cwd / "history"
+        home.mkdir()
+        (home / "config.toml").write_text("[mcp_servers.unclosed")
+        result = self.invoke(expected=2)
+        self.assertIn("cannot determine Codex worker MCP settings", result)
+        self.assertNotIn("unclosed", result)
+        self.assertFalse((self.cwd / "trace").exists())
+
+    def test_missing_evidence_stays_on_hold(self):
+        self.invoke(scenario="missing", expected=1)
+        receipt = self.runfile("a.checks.json")
+        self.assertEqual((receipt["status"], receipt["reason"]), ("HOLD", "insufficient_evidence"))
+
+    def test_evidenced_negative_can_be_reviewed(self):
+        self.invoke(scenario="negative")
         self.assertEqual(self.runfile("a.checks.json")["status"], "REVIEW")
 
     def test_checkout_default_without_a_launcher(self):
         shutil.copy(ROOT / "tf-fanout.toml", self.cwd)
         plan = json.loads(self.invoke("--dry-run", path=str(self.cwd / "empty")))
         self.assertEqual(plan["routes"], ["flash"])
+        self.assertEqual(plan["targets"]["flash"]["tool_policy"], "no_local_tools")
         self.assertEqual(plan["targets"]["flash"]["missing"], ["TF_CHAT_URL", "NEBIUS_API_KEY"])
         self.assertFalse((self.cwd / ".tf-fanout").exists())
 

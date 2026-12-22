@@ -66,6 +66,9 @@ class ContractTests(unittest.TestCase):
         self.assertTrue(job.validate(json.dumps(obj)))
         for invalid in ["truncated", "null", "[]", '{"answer":"OK","evidence":[{}]}']:
             self.assertFalse(job.validate(invalid))
+        for evidence in (None, [], obj["evidence"][1:], [{"source": "S1"}]):
+            self.assertFalse(job.validate(json.dumps({"answer": "absent", "evidence": evidence})))
+        self.assertFalse(job.validate('{"status":"insufficient_evidence"}'))
 
     def test_reject_hard_links_before_and_after_preparation(self):
         (job,) = jobs.prepare(self.root, [["job", "one"]])
@@ -170,7 +173,14 @@ class ContractTests(unittest.TestCase):
         route = config.parse_route(
             "blue", {"backend": "codex", "profile": "blue", "provider": "example", "model": "m"}
         )
-        args = worker.command(route, self.root / "output")
+        (self.root / ".git").mkdir()
+        (self.root / ".codex").mkdir()
+        (self.root / ".codex/config.toml").write_text("[mcp_servers.parent]")
+        child = self.root / "nested"
+        child.mkdir()
+        with patch.dict(os.environ, {"CODEX_HOME": str(self.root)}):
+            args = worker.command(route, self.root / "output", child)
+        self.assertIn("mcp_servers.parent.enabled=false", args)
         self.assertEqual(args[:5], ["codex", "--profile", "blue", "-m", "m"])
         self.assertEqual(args[-1], "-")
 

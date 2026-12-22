@@ -59,6 +59,8 @@ Each `--job` pairs a name with a file. Both workers get the same `--goal`, and `
 
 The full plan also shows file sizes under `inputs` and the URL and key variable names under `targets`. If neither variable is set, `targets.flash.missing` lists `TF_CHAT_URL` and `NEBIUS_API_KEY`.
 
+The starter’s `targets.flash.tool_policy` is `no_local_tools`. For [Codex routes](docs/reference.md#codex-session-checks), tf-fanout requests tool restrictions and audits each session.
+
 ### Run the workers
 
 Load a [Token Factory API key](https://docs.tokenfactory.nebius.com/quickstart) into the `NEBIUS_API_KEY` environment variable, for example from your secret manager. Before running the next block, check the [setup script](examples/token-factory.sh). It sets `TF_CHAT_URL` to the [Token Factory Chat Completions endpoint](docs/providers.md#choose-a-worker-endpoint).
@@ -86,13 +88,13 @@ Open `summary.json` in the `.tf-fanout/run-…` directory the CLI prints. `REVIE
 
 **A quote can match even when the conclusion is wrong.** In an earlier test, I asked whether search found the expected answer. The worker said “No” for Run B and quoted [the line that says 90 days](examples/evals/run-b.txt#L3). That’s why the command now asks about the `Retrieved` line by name.
 
-If a job failed a check or request (`HOLD`) or never ran (`NOT_STARTED`), [inspect the reason](docs/reference.md#review-results-and-handle-interruptions) before comparing the runs. If no summary appears, check the availability record in `readiness.json` or the [setup errors](docs/installation.md#troubleshooting).
+If a worker reports missing evidence, you’ll see `HOLD` with reason `insufficient_evidence`. For any `HOLD` or `NOT_STARTED` job, [inspect the reason](docs/reference.md#review-results-and-handle-interruptions) before comparing the runs. If no summary appears, check the availability record in `readiness.json` or the [setup errors](docs/installation.md#troubleshooting).
 
 ## Review a patch
 
 Suppose you want to raise a default timeout from 10 to 20 seconds. Which callers inherit it? Which set their own limit?
 
-[Set up the timeout example](docs/changes.md) with v0.4.0 installed. Preview a job that gives the worker both files and allows a proposal for just one.
+[Set up the timeout example](docs/changes.md) with v0.4.1 installed. Preview a job that gives the worker both files and allows a proposal for just one.
 
 ```sh
 tf-fanout propose --goal 'Raise the default to 20. Identify callers with overrides.' \
@@ -172,13 +174,13 @@ I timed [each batch](benchmarks/README.md) from CLI launch to exit, including th
 
 ## Compatibility and testing
 
-| v0.4.0 command | macOS | Linux |
+| v0.4.1 command | macOS | Linux |
 |---|---|---|
 | Read files and check quotes | Yes | Yes |
 | `propose` a patch | Yes | Yes |
 | `execute` a named Python check | Requires framework CPython and `sandbox-exec` | Unavailable |
 
-I tested the [timeout example](docs/changes.md) on macOS with Python 3.12.13. For the Token Factory HTTPS run, I set `model` in the demo’s `tf-fanout.toml` to `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`. The starter uses standard Flash. GPT-6.2 Sol through Codex CLI 0.178.0 proposed the same patch as the Fast model. The local check failed on the original value of 10 and passed on the proposed value of 20. The checkout stayed unchanged.
+I tested the [timeout example](docs/changes.md) on macOS with Python 3.12.13. The starter’s DeepSeek V4.1 Flash 1017 over HTTPS and GPT-6.2 Sol through Codex CLI 0.178.0 both proposed changing `TIMEOUT` to 20. The local check failed on the original value of 10 and passed on the proposed value of 20. The checkout stayed unchanged.
 
 ### Earlier read tests
 

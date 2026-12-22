@@ -1,6 +1,6 @@
 # Check a timeout change without touching your checkout
 
-[Install tf-fanout v0.4.0](installation.md) and activate its virtual environment. Start in the checkout with a reviewed `tf-fanout.toml`. The example creates a fresh project outside it. Keep the same shell open.
+[Install tf-fanout v0.4.1](installation.md) and activate its virtual environment. Start in the checkout with a reviewed `tf-fanout.toml`. The example creates a fresh project outside it. Keep the same shell open.
 
 ```sh
 demo=$(mktemp -d "${TMPDIR:-/tmp}/timeout.XXXXXXXX") &&
@@ -33,7 +33,7 @@ Configure the [provider](providers.md) in this shell. Run the same command witho
 
 Open the printed run directory. If `fix.checks.json` says `REVIEW`, inspect `fix.answer.txt` and `fix.patch`. Expect a change from 10 to 20 in `settings.py`. Check that `daily` inherits the default while `fast` still passes 2. A valid patch can solve the wrong problem. For `HOLD` or missing files, [inspect the run](reference.md#review-results-and-handle-interruptions) before proceeding.
 
-Both HTTPS and Codex workers must return the usual answer and exact quotes plus a `patch` string. Supply exactly one `--edit FILE` per job. Choose a different assigned file for each job. Use simple relative paths without links. Edit targets need LF endings and a final newline.
+For a reviewable proposal, both HTTPS and Codex workers must return the usual answer and exact quotes plus a `patch` string. Supply exactly one `--edit FILE` per job. Choose a different assigned file for each job. Use simple relative paths without links. Edit targets need LF endings and a final newline.
 
 The CLI accepts a unified diff of up to 64,000 bytes for one existing file. Its two headers use the same source ID, such as `--- S1` and `+++ S1`. Each hunk needs an exact range header such as `@@ -1 +1 @@` and matching source lines. No extra headers, renames, mode changes or binary data. The CLI reconstructs the change in memory and writes a review copy with project paths. The checks file records SHA-256 hashes of the inputs, response, patch and proposed file.
 

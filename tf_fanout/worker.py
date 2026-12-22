@@ -6,6 +6,7 @@ import re
 import signal
 import subprocess
 import sys
+import tomllib
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
@@ -181,7 +182,51 @@ def codex_failure(log, timed_out):
     return Result("launcher_failed")
 
 
-def command(route, output):
+def codex_controls(route, root):
+    """Restrict the worker process only. Keep provider selection and the session audit intact."""
+    flags = ["-c", 'web_search="disabled"']
+    for feature in (
+        "shell_tool",
+        "code_mode_host",
+        "apps",
+        "plugins",
+        "view_image",
+        "multi_agent",
+        "multi_agent_v2",
+    ):
+        flags.extend(["--disable", feature])
+
+    # An empty mcp_servers table merges with configured entries. Disable each named server.
+    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    paths = [home / "config.toml"]
+    project = next((p for p in (root, *root.parents) if (p / ".git").exists()), root)
+    for directory in (root, *root.parents):
+        paths.append(directory / ".codex/config.toml")
+        if directory == project:
+            break
+    profile = "codex-tf" if route.backend == "codex-tf" else route.profile
+    if profile:
+        paths.append(home / f"{profile}.config.toml")
+    servers = set()
+    for path in paths:
+        try:
+            if path.parent.is_symlink() or path.is_symlink() or (path.exists() and not path.is_file()):
+                raise ValueError
+            with path.open("rb") as stream:
+                table = tomllib.load(stream).get("mcp_servers", {})
+            if not isinstance(table, dict) or any(not re.fullmatch(r"[A-Za-z0-9_-]+", k) for k in table):
+                raise ValueError
+            servers.update(table)
+        except FileNotFoundError:
+            continue
+        except (ValueError, OSError, RecursionError):
+            raise ValueError("cannot determine Codex worker MCP settings") from None
+    for name in sorted(servers):
+        flags.extend(["-c", f"mcp_servers.{name}.enabled=false"])
+    return flags
+
+
+def command(route, output, root):
     if route.backend == "chat":
         return [
             sys.executable,
@@ -199,6 +244,7 @@ def command(route, output):
         *args,
         "-m",
         route.model,
+        *codex_controls(route, root),
         "-c",
         'model_reasoning_effort="high"',
         "exec",
@@ -225,7 +271,7 @@ def launch(root, route, output, prompt, stopped, *, timeout=None, job=None):
                 raise guard.EmergencyStop("source changed before launch")
             try:
                 proc = subprocess.Popen(
-                    command(route, output),
+                    command(route, output, root),
                     cwd=root,
                     env=env,
                     stdin=subprocess.PIPE,

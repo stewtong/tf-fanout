@@ -18,6 +18,16 @@ scenario = os.getenv("SCENARIO", "")
 expected_flag = "1" if Path(args[0]).name == "codex-tf" else None
 if args[args.index("-s") + 1] != "read-only" or os.getenv("CODEX_TF_EVIDENCE_ONLY") != expected_flag:
     sys.exit(2)
+disabled = {args[i + 1] for i, value in enumerate(args) if value == "--disable"}
+required = {"shell_tool", "code_mode_host", "apps", "view_image", "plugins", "multi_agent", "multi_agent_v2"}
+if not required <= disabled:
+    sys.exit(2)
+if 'web_search="disabled"' not in args:
+    sys.exit(2)
+if scenario == "servers":
+    for server in ("user", "project", "profile"):
+        if f"mcp_servers.{server}.enabled=false" not in args:
+            sys.exit(2)
 print("OpenAI Codex v1.0.0")
 print("model:", model)
 print("provider: example\nsandbox: read-only\nreasoning effort: high")
@@ -67,6 +77,11 @@ else:
         answer = json.dumps({"answer": "changed default", "evidence": quotes, "patch": patch})
     if scenario == "duplicate":
         answer = '{"answer":"conflicting",' + answer[1:]
+    if scenario == "missing":
+        assert "insufficient_evidence" in prompt
+        answer = '{"status":"insufficient_evidence"}'
+    if scenario == "negative":
+        answer = json.dumps({"answer": "No CLOSE row in these files.", "evidence": quotes})
     if scenario == "success":
         rows = [line for line in payload["sources"]["S1"].splitlines() if " POSTED " in line]
         total = sum(int(row.split()[-1]) for row in rows)
