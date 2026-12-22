@@ -5,20 +5,9 @@
 
 When an evaluation fails, I want to know what the model saw before I change the prompt. Reading a folder of retrieval logs can fill up my coding session before I even get to that question. I built tf-fanout so I could give each log to a worker and use my session in Codex or Claude Code to compare the evidence.
 
-```text
-     Codex or Claude Code
-             |
-         tf-fanout
-        /         \
-  Worker A       Worker B
-   Log A          Log B
-        \         /
-     Answers and quotes
-             |
-  tf-fanout checks the quotes
-             |
- Your agent checks the answer
-```
+![Two DeepSeek workers read separate logs. Codex suggests checking the search index for one run and the model input for the other. A second example previews a timeout patch without changing the file.](docs/assets/tf-fanout.gif)
+
+*45 seconds, edited for time. I used the installed CLI and shortened the paths and job names.* [Download the MP4](docs/assets/tf-fanout.mp4?raw=true)
 
 You can also run the Python CLI directly. Each read-only job gets one to eight text files, up to 128,000 bytes in total. The CLI sends their full text to the selected model. It checks that the quotes match the files. You decide whether the evidence supports each answer.
 
