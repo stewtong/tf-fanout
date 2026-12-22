@@ -1,19 +1,27 @@
 <!-- register: developer guide | reader: coding agent users | consumed: GitHub and terminal -->
 # tf-fanout
 
-**Keep your frontier model in charge of the investigation. Give open-weight models the files to read in parallel.**
+**Delegate work to open-weight models while keeping your frontier model in charge.**
 
-When an evaluation fails, I want to know what the model saw before I change the prompt. Reading a folder of retrieval logs can fill up my coding session before I even get to that question. I built tf-fanout so I could give each log to a worker and use my session in Codex or Claude Code to compare the evidence.
+I built tf-fanout to stretch my context window and token budget in Codex and Claude Code. It runs independent jobs in parallel, checks quotes against the source and verifies that proposed patches apply cleanly before I review them.
+
+On six long synthetic logs, GPT-6.3 Astra used [**70% fewer input tokens**](benchmarks/high.md#retest-with-the-included-runner) with DeepSeek V4.1 Flash 1017 workers. Across six paired batches it scored 36/36 both ways. Median batch time rose from 7 to 11 seconds.
 
 ![Two DeepSeek workers read separate logs. Codex suggests checking the search index for one run and the model input for the other. A second example previews a timeout patch without changing the file.](docs/assets/tf-fanout.gif)
 
 *45 seconds, edited for time. I used the installed CLI and shortened the paths and job names.* [Download the MP4](docs/assets/tf-fanout.mp4?raw=true)
 
-You can also run the Python CLI directly. Each read-only job gets one to eight text files, up to 128,000 bytes in total. The CLI sends their full text to the selected model. It checks that the quotes match the files. You decide whether the evidence supports each answer.
-
-I use [Nebius Token Factory](https://docs.tokenfactory.nebius.com/quickstart). You can [configure another Chat Completions endpoint](docs/providers.md) or [run Codex CLI workers](docs/reference.md#use-your-own-models). The CLI has no third-party runtime dependencies.
-
 [Try two logs](#quickstart) · [Review a patch](#review-a-patch) · [Use your coding agent](#use-codex-or-claude-code) · [Choose a provider](docs/providers.md) · [Compare token use and time](#benchmarks)
+
+## How it works
+
+My rule of thumb is to delegate what’s cheaper for the frontier model to verify than to do itself.
+
+Say I’m changing a default timeout. I give each worker a different service’s files and ask which callers override it. tf-fanout checks the quotes. I use the frontier model to decide which callers might break.
+
+Run the Python CLI directly or [add the skill to Codex or Claude Code](docs/installation.md#use-codex-or-claude-code). The CLI has no third-party runtime dependencies.
+
+I use [Nebius Token Factory](https://docs.tokenfactory.nebius.com/quickstart). You can [configure another Chat Completions endpoint](docs/providers.md) or [run Codex CLI workers](docs/reference.md#use-your-own-models).
 
 ## Quickstart
 
@@ -36,7 +44,9 @@ python3 -m tf_fanout --dry-run -j 2 \
 
 A route names a model and how to reach it. The [included configuration](tf-fanout.toml) defines one route, `flash`, for DeepSeek V4.1 Flash 1017 on Nebius Token Factory over HTTPS. You can [choose another endpoint](docs/providers.md) instead.
 
-Each `--job` pairs a name with a file. Both workers get the same `--goal`, and `-j 2` sets the worker limit to two. The preview starts no workers. Look for these fields in the plan:
+Each `--job` takes a name and one to eight nonempty UTF-8 files totaling up to 128,000 bytes per job. Assign each file only once. Both workers get the same `--goal`, and `-j 2` sets the worker limit to two.
+
+The preview starts no workers. Check that the plan includes these fields.
 
 ```json
 {
@@ -54,7 +64,9 @@ The starter’s `targets.flash.tool_policy` is `no_local_tools`. For [Codex rout
 
 Load a [Token Factory API key](https://docs.tokenfactory.nebius.com/quickstart) into the `NEBIUS_API_KEY` environment variable, for example from your secret manager. Before running the next block, check the [setup script](examples/token-factory.sh). It sets `TF_CHAT_URL` to the [Token Factory Chat Completions endpoint](docs/providers.md#choose-a-worker-endpoint).
 
-**The provider receives the full text of each assigned file.** These sample files are synthetic. A successful run makes three potentially billable requests. The CLI first asks the model to reply `READY` to check availability, then sends the two jobs.
+**The provider receives the full text of each assigned file.** These samples are synthetic. If you switch to Codex CLI workers, Codex can also include project instructions from `AGENTS.md`.
+
+With the single route in this example, a successful run makes three potentially billable requests. The CLI first asks the model to reply `READY` to check availability, then sends the two jobs.
 
 The example includes `--export-usage` so you can [estimate the batch cost](#estimate-the-batch-cost). Omit the flag to skip the local export.
 
@@ -83,7 +95,7 @@ If a worker reports missing evidence, you’ll see `HOLD` with reason `insuffici
 
 Suppose you want to raise a default timeout from 10 to 20 seconds. Which callers inherit it? Which set their own limit?
 
-[Set up the timeout example](docs/changes.md) with v0.4.1 installed. Preview a job that gives the worker both files and allows a proposal for just one.
+[Set up the timeout example](docs/changes.md) with v0.4.1 installed. Give each job one target file with `--edit`. Here the worker reads both files and can propose changes only to `settings.py`.
 
 ```sh
 tf-fanout propose --goal 'Raise the default to 20. Identify callers with overrides.' \
@@ -92,11 +104,11 @@ tf-fanout propose --goal 'Raise the default to 20. Identify callers with overrid
 
 Removing `--dry-run` sends both files to the selected provider. On `REVIEW`, inspect `fix.patch` alongside the quotes. The worker returns text. The CLI checks the diff against the original file and leaves your checkout alone.
 
-With `tf-fanout execute` on a supported Mac, you can run a Python check you control against the original files and then the proposal. The CLI runs the check in a sandbox without contacting a model. You decide whether to apply the change.
+On a [supported Mac](docs/changes.md#run-a-check-you-control-on-macos), `tf-fanout execute` lets you run your own Python check against the original files and then the proposal. The CLI runs the check in a sandbox without contacting a model. You decide whether to apply the change.
 
 ## Use Codex or Claude Code
 
-[Install the CLI](docs/installation.md) and [add the project skill](docs/installation.md#use-codex-or-claude-code) and start a fresh session in the demo project. Your current model coordinates the work. The model in `tf-fanout.toml` reads the files.
+[Install the CLI](docs/installation.md) and [add the project skill](docs/installation.md#use-codex-or-claude-code). Start a fresh session in the demo project. Your current model coordinates the work. The model in `tf-fanout.toml` reads the files.
 
 In Codex, try this prompt. In Claude Code, move the invocation to the front and use `/tf-fanout` instead.
 
@@ -117,7 +129,7 @@ Check that every eligible provider may receive the files before approving a live
 | [OpenRouter](examples/openrouter.toml) | Offline configuration and routing only |
 | [Fireworks AI](examples/fireworks.toml) | Offline configuration and routing only |
 
-The [provider guide](docs/providers.md) shows how to use your own endpoint and how fallback works across providers. Standard Codex workers passed live tests with CLI 0.178.0. Other versions may fail the [Codex session checks](docs/reference.md#codex-session-checks). Codex can include project instructions from `AGENTS.md` along with the assigned text.
+The [provider guide](docs/providers.md) shows how to use your own endpoint and how fallback works across providers. Standard Codex workers passed live tests with CLI 0.178.0. Other versions may fail the [Codex session checks](docs/reference.md#codex-session-checks).
 
 ## Estimate the batch cost
 
@@ -129,7 +141,7 @@ Look for `usage.jsonl` in the run directory. It includes the availability check 
 uvx --from git+https://github.com/stewtong/Tokenmaxx@main tokenmaxx fanout --runs .tf-fanout --no-open
 ```
 
-Open the HTML file at the printed path. Check **Calls priced** before you use the estimate. If the report says `2/3`, the amount covers only two calls. The report excludes any tokens your coordinating agent uses to review the results. Tokenmaxx is optional.
+Open the HTML file at the printed path. Check **Calls priced** before you use the estimate. If the report says `2/3`, the amount covers only two calls. The export excludes your coordinating session. Add its cost separately when comparing workflows. Tokenmaxx is optional.
 
 ## Configure parallelism and fallback
 
@@ -141,13 +153,13 @@ To [add a fallback model](docs/installation.md#add-a-fallback-model), list your 
 
 ## Benchmarks
 
-**Repository questions.** In a [SWE Atlas study](benchmarks/atlas/README.md), Astra covered more required facts with two DeepSeek readers. On 55 matched questions it gave nine complete answers alone and seven with readers. The study used a separate research harness. The accompanying analysis runs offline.
+**Independent lookups.** I asked each model to find the current retention policy in six long synthetic logs. In one run it read all six logs itself. In the other it got answers and quotes from up to four DeepSeek workers at a time. The coordinator ran in Codex or Claude Code. The workers used the Token Factory API directly. These tests didn’t measure coding session length, patch quality or local checks.
 
-**Fan-out cost less and took longer on six long synthetic retrieval logs.** I asked each model to find the current retention policy in each log. In one run it read all six logs itself. In the other it got answers and quotes from up to four DeepSeek workers at a time. These comparisons measured read jobs over the direct API. They exclude patch proposals and local checks.
+I ran six pairs per model with reasoning effort set to High, then repeated the experiment with the [runner](benchmarks/matched.py). Across the six [retest pairs](benchmarks/results/high-retest.csv), Astra used 354K input tokens alone and 107K with Flash 1017 workers, about 41K fewer per batch. With caching, estimated token cost fell from $2.25 solo to $0.36 including workers.
 
-I ran six pairs per model with reasoning effort set to High, then repeated the experiment with the [runner](benchmarks/matched.py). Read each pair of numbers as **first experiment → retest**. Savings include the workers and use estimated token costs.
+Read each pair as **first experiment → retest**. Savings compare estimated token costs including workers with the solo run. Extra seconds are the increase in median batch time. Scores count correct answers with workers.
 
-| Coordinator | Cost reduction | Increase in median batch time (s) | Correct with workers out of 36 |
+| Model | Saved | Extra (s) | Score / 36 |
 |---|---:|---:|---:|
 | GPT-6.3 Astra | 87% → 84% | 5.21 → 4.13 | 36 → 36 |
 | GPT-6.2 Sol | 81% → 84% | 5.95 → 6.53 | 36 → 36 |
@@ -157,11 +169,17 @@ Each coordinator scored 36/36 across six solo batches of long logs in each exper
 
 [Check the costs, scores and timing or run the High benchmark](benchmarks/high.md). The [Medium results for Sol and Astra](benchmarks/matched.md) include a case where the workers cost more than they saved on short logs.
 
+**Repository questions.** On 55 matched [SWE Atlas questions](benchmarks/atlas/README.md), Astra gave nine complete answers alone and seven with two DeepSeek readers. Average coverage of required facts rose from 67.09% to 71.65%. I’d keep Astra on its own for this workload. The study used a separate research harness. The accompanying analysis runs offline.
+
 ### Choosing a worker limit
 
-I’d time a few batches on your own files before raising the worker limit. On December 17, 2026, I tested limits of 4, 8, 12, 16 and 24 workers with DeepSeek V4.1 Flash 1017 on Token Factory. I ran three batches per limit, each with 24 four-line files. For each file, the worker had to add the two `POSTED` amounts and quote both rows.
+I’d time a few batches on your own files before raising the worker limit. On December 17, 2026, I tested limits of 4, 8, 12, 16 and 24 workers with DeepSeek V4.1 Flash 1017 on a shared Token Factory endpoint. I ran three batches per limit, each with 24 synthetic four-line ledgers. To pass, a worker had to return the right sum and quote both `POSTED` rows.
 
-I timed [each batch](benchmarks/README.md) from CLI launch to exit, including the availability check. The median batch took 46.73 seconds at the supplied limit of four workers. The two fastest medians were 15.94 seconds at `-j 24` and 19.80 seconds at `-j 8`. The three batches at `-j 24` ranged from 10.33 to 25.04 seconds, a wider spread than the gap between medians. At both `-j 8` and `-j 24`, 69 of 72 jobs reached `REVIEW` with the right sum and both quotes. The other three at each limit had an extra JSON field and stayed on `HOLD`.
+I divided the number of passing jobs by the [total time for all three batches](benchmarks/README.md) at each limit, including availability checks. I saw **3.3× as many passing jobs per minute** at 24 workers as at four (80.69 vs. 24.15).
+
+At four workers, 64 of 72 jobs passed. At both eight and 24 workers, 69 of 72 passed. The other three at each of those limits had an extra JSON field and stayed on `HOLD`.
+
+Median batch time fell from 46.73 seconds at four workers to 19.80 at eight and 15.94 at 24. The three batches at `-j 24` ranged from 10.33 to 25.04 seconds, a wider spread than the gap between the two fastest medians. Service load, caching and run order could all affect the comparison.
 
 ## Compatibility and testing
 
