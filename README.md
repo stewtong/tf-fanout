@@ -171,7 +171,7 @@ Each coordinator scored 36/36 across six solo batches of long logs in each exper
 
 **Repository questions.** On 55 matched [SWE Atlas questions](benchmarks/atlas/README.md), Astra gave nine complete answers alone and seven with two DeepSeek readers. Average coverage of required facts rose from 67.09% to 71.65%. I’d keep Astra on its own for this workload. The study used a separate research harness. The accompanying analysis runs offline.
 
-**Long-context questions.** With two DeepSeek readers, Astra’s mean score changed from 85.48 to 83.91 on 352 OOLONG-Synth questions. The paired 95% interval for the change included zero. The [study](benchmarks/long-context/publication.md) compares five workflows on OOLONG and adapted LongBench v2 using a separate research harness. [Try your own token prices](https://stewtong.github.io/tf-fanout/long-context/tradeoffs.html) or [reproduce the results offline](benchmarks/long-context/README.md).
+**Long-context questions.** Can two readers help when Astra still sees the full study input? In a [study of five workflows](https://stewtong.github.io/tf-fanout/long-context/) using a separate research harness, each DeepSeek V4.1 Flash 1214 reader covered half the material. Astra’s mean score went from 85.48 to 83.91 on 352 OOLONG-Synth questions. The paired 95% interval for the change included zero. [Compare token prices](https://stewtong.github.io/tf-fanout/long-context/tradeoffs.html) or [reproduce the results offline](benchmarks/long-context/README.md).
 
 ### Choosing a worker limit
 

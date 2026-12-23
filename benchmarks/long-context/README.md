@@ -1,7 +1,13 @@
 <!-- register: replication guide | reader: research practitioners | consumed: offline analysis -->
-# Reproduce the long-context comparisons
+# Comparing five ways to answer questions about long documents
 
-The [article](publication.md) and [two-page brief](tradeoffs.pdf) compare quality, elapsed time and token costs. The [calculator](tradeoffs.html) works locally. Its editable prices change the cost estimates and the expected LongBench review rate. The registered uncertainty interval for that rate-matched comparison applies only at the original prices.
+If you build a system that answers questions across many records or documents, can two lower-cost readers help a lead model answer more accurately? We compared GPT-6.3 Astra alone with Astra reading the same material plus reports from two DeepSeek V4.1 Flash 1214 workers. The workers read different halves in parallel. We also tested Flash alone, two workers proposing partial answers and a second pass by Astra.
+
+[Read the study](publication.md) for the results on 477 questions, or [open the online article](https://stewtong.github.io/tf-fanout/long-context/). The study used a separate research harness outside the tf-fanout CLI. The files here let you reproduce the analysis from scored answers without running any models.
+
+[Try your own token prices](https://stewtong.github.io/tf-fanout/long-context/tradeoffs.html) or download the [illustrated brief](tradeoffs.pdf). The [offline calculator](tradeoffs.html) also estimates how often Astra could review an answer at the same expected cost as using two readers. The reported uncertainty interval for this comparison applies only at the original prices.
+
+![Astra or Flash can answer alone. Two parallel Flash workers can instead send evidence or partial answers from separate halves to Astra, which also sees the full study input. In review, a fresh Astra session checks the first answer when available.](workflows.svg)
 
 ## Run the analysis
 
