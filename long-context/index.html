@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What two parallel readers changed in long-context question answering | tf-fanout</title><style>*{box-sizing:border-box}body{max-width:1060px;margin:auto;padding:2rem 4%;font:17px/1.62 system-ui,sans-serif;color:#19354a;background:#fcfcf9}
+h1,h2,h3{line-height:1.16;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.038em;max-width:25ch}h2{margin-top:2em;border-top:1px solid #abc4c5;padding-top:1em}h3{margin-top:2em}a{color:#00675b;text-underline-offset:.18em}a:hover{color:#142848}
+p{max-width:79ch}h1+p{font-size:1.14em}header,nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:.6em 1.3em;font-size:.92em;font-weight:600}header,footer{padding:1rem 0;border-bottom:2px solid #007868}header{justify-content:space-between}footer{border-top:2px solid #007868;border-bottom:0;margin-top:3em}nav{margin-top:1.3em}nav a:first-child{background:#00675b;color:white;border-radius:.35rem;padding:.44rem .85rem}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.87rem;font-variant-numeric:tabular-nums}th,td{padding:.58rem .45rem;text-align:right;border-bottom:1px solid #d4dfdf}th{background:#e2eeec}td{white-space:nowrap}td:first-child,th:first-child{text-align:left}tbody tr:nth-child(odd){background:#f2f6f5}tr:hover{background:#e2eeec}
+@media(max-width:740px){body{font-size:16px;padding:1rem}td:first-child,th:first-child{white-space:normal;min-width:8rem;position:sticky;left:0;background:#e7f0ef}table{font-size:.82rem}}
+@media print{body{padding:0;font-size:10pt}nav{display:none}table{font-size:8pt}td{white-space:normal}h2,h3{break-after:avoid}tr{break-inside:avoid}}</style></head><body><header><a href="../">tf-fanout benchmarks</a> December 2026</header><nav><a href="tradeoffs.html">Try your token prices</a><a href="tradeoffs.pdf">Two-page PDF</a><a href="long-context-tradeoffs.zip">Download study ZIP</a><a href="https://github.com/stewtong/tf-fanout/tree/main/benchmarks/long-context">Data and code</a></nav><main><h1 id="what-two-parallel-readers-changed-in-long-context-question-answering">What two parallel readers changed in long-context question answering</h1>
+<p>On 352 OOLONG-Synth questions, giving GPT-6.3 Astra two DeepSeek V4.1 Flash 1214 reader reports changed its mean score from 85.48 to 83.91 and its median completion time from 45.6 to 79.4 seconds. On 125 adapted LongBench v2 questions, accuracy went from 63.2% to 60.8% and the estimated token cost per correct answer went from $1.21 to $1.32. Both 95% intervals for the reader difference include zero. The OOLONG result rules out the three-point gain we set as the threshold for replication under this protocol. Smaller gains and losses remain plausible. The results do not establish equivalence.</p>
+<p>The distinction between <strong>adding work and replacing work</strong> matters here. Each Flash worker saw one of two portions of the evidence. Astra still saw the entire input, plus both reports. A lower price per Flash token could reduce total cost only if the work saved elsewhere outweighed the extra calls. We measured answer quality, elapsed time and token use separately. We did not measure general intelligence or the throughput of independent tasks.</p>
+<h2 id="what-the-five-workflows-produced">What the five workflows produced</h2>
+<p>We ran the study with a separate research harness outside the tf-fanout CLI. The two readers extracted evidence. The two reasoning workers supplied partial results or provisional conclusions. Both pairs ran in parallel before Astra answered. Review used a second Astra session with the full evidence and the first answer. Flash alone provides a direct comparison for replacing the entire Astra call. Both models ran at high reasoning effort without tools.</p>
+<p><strong>Only the OOLONG comparison of readers against Astra alone was confirmatory.</strong> All other comparisons are descriptive. Differences are in points relative to Astra alone, with paired 95% intervals. Times are medians and 95th percentiles in seconds. Review totals sum two separately timed passes per question. Dollar amounts use fixed comparison prices.</p>
+<h3 id="oolong-synth--352-questions-from-16-contexts-across-eight-dataset-families">OOLONG-Synth | 352 questions from 16 contexts across eight dataset families</h3>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th style="text-align: right;">Mean score</th>
+<th style="text-align: right;">Difference [95% interval]</th>
+<th style="text-align: right;">Full credit</th>
+<th style="text-align: right;">Median / p95 seconds</th>
+<th style="text-align: right;">Cost per full credit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Astra alone</td>
+<td style="text-align: right;">85.48</td>
+<td style="text-align: right;">Reference</td>
+<td style="text-align: right;">280</td>
+<td style="text-align: right;">45.6 / 360.6</td>
+<td style="text-align: right;">Unknown</td>
+</tr>
+<tr>
+<td>Flash alone</td>
+<td style="text-align: right;">75.13</td>
+<td style="text-align: right;">−10.36 [−13.32, −7.46]</td>
+<td style="text-align: right;">244</td>
+<td style="text-align: right;">63.1 / 264.5</td>
+<td style="text-align: right;">$0.098</td>
+</tr>
+<tr>
+<td>Astra + readers</td>
+<td style="text-align: right;">83.91</td>
+<td style="text-align: right;">−1.57 [−4.16, +1.14]</td>
+<td style="text-align: right;">278</td>
+<td style="text-align: right;">79.4 / 466.2</td>
+<td style="text-align: right;">Unknown</td>
+</tr>
+<tr>
+<td>Astra + reasoning workers</td>
+<td style="text-align: right;">84.96</td>
+<td style="text-align: right;">−0.52 [−2.45, +1.59]</td>
+<td style="text-align: right;">284</td>
+<td style="text-align: right;">110.8 / 466.0</td>
+<td style="text-align: right;">Unknown</td>
+</tr>
+<tr>
+<td>Astra + review</td>
+<td style="text-align: right;">85.39</td>
+<td style="text-align: right;">−0.09 [−1.88, +1.67]</td>
+<td style="text-align: right;">280</td>
+<td style="text-align: right;">83.2 / 699.2</td>
+<td style="text-align: right;">Unknown</td>
+</tr>
+</tbody>
+</table></div>
+<p>Readers gained 11 full-credit answers, lost 13 and tied on 328. Omitting one context at a time left the mean difference between −2.33 and −1.00 points. Reasoning workers produced four more perfect answers than Astra alone while the mean fell by 0.52 points. The <a href="https://github.com/abertsch72/oolong/blob/0bb7eabe839218fee7fe8d007f41cfc2fd3ae24c/src/eval/eval_helpers.py#L47-L98">OOLONG scorer</a> gives numeric answers partial credit equal to 0.75 raised to the absolute error. We multiplied average credit by 100. A workflow can gain exact answers and lose more credit on its remaining errors. The direct reasoning-worker versus reader difference was +1.05 points [−1.20, +2.86] on OOLONG and 0.00 [−5.60, +5.60] on LongBench.</p>
+<h3 id="adapted-longbench-v2--125-multi-document-questions">Adapted LongBench v2 | 125 multi-document questions</h3>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Difference [95% interval]</th>
+<th style="text-align: right;">Correct</th>
+<th style="text-align: right;">Median / p95 seconds</th>
+<th style="text-align: right;">Cost per question</th>
+<th style="text-align: right;">Cost per correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Astra alone</td>
+<td style="text-align: right;">63.2%</td>
+<td style="text-align: right;">Reference</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">7.0 / 12.2</td>
+<td style="text-align: right;">$0.764</td>
+<td style="text-align: right;">$1.21</td>
+</tr>
+<tr>
+<td>Flash alone</td>
+<td style="text-align: right;">56.8%</td>
+<td style="text-align: right;">−6.40 [−13.60, +0.80]</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">3.4 / 9.9</td>
+<td style="text-align: right;">$0.029</td>
+<td style="text-align: right;">$0.052</td>
+</tr>
+<tr>
+<td>Astra + readers</td>
+<td style="text-align: right;">60.8%</td>
+<td style="text-align: right;">−2.40 [−8.00, +3.20]</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">11.9 / 18.4</td>
+<td style="text-align: right;">$0.801</td>
+<td style="text-align: right;">$1.32</td>
+</tr>
+<tr>
+<td>Astra + reasoning workers</td>
+<td style="text-align: right;">60.8%</td>
+<td style="text-align: right;">−2.40 [−8.80, +4.00]</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">12.6 / 20.9</td>
+<td style="text-align: right;">$0.798</td>
+<td style="text-align: right;">$1.31</td>
+</tr>
+<tr>
+<td>Astra + review</td>
+<td style="text-align: right;">64.0%</td>
+<td style="text-align: right;">+0.80 [−1.60, +4.00]</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">14.4 / 22.8</td>
+<td style="text-align: right;">$1.530</td>
+<td style="text-align: right;">$2.39</td>
+</tr>
+</tbody>
+</table></div>
+<p>Flash alone returned eight fewer correct answers than Astra and had a shorter median time here. Its median was longer on OOLONG. Review corrected two LongBench errors and changed one correct answer to an error. Readers gained five correct answers and lost eight. Their estimated cost per correct answer was 1.09 times Astra's, with a paired 95% interval of [0.995, 1.198].</p>
+<h2 id="what-the-same-spending-would-buy-on-longbench">What the same spending would buy on LongBench</h2>
+<p>Reviewing every answer cost $191.19 in API equivalents. The two-reader workflow cost $100.19, $4.66 above Astra alone. At that budget, a policy that randomly reviews each answer with probability 4.87% would fund 6.09 reviews in expectation across 125 questions. Its estimated accuracy was <strong>63.24%</strong>, compared with <strong>60.80%</strong> for readers. The reader difference was −2.44 percentage points [−8.04, +3.13]. The exploratory reasoning-worker comparison at its own budget gave −2.44 points [−8.76, +3.89].</p>
+<p>This is an expected-value calculation using the recorded first and second passes. We estimated the review probability by dividing the extra reader cost by the cost of all second passes. We recomputed the probability in each paired bootstrap draw. All draws allowed a feasible match. We did not run an additional randomized review arm. Incomplete OOLONG usage prevents a combined equal-spending estimate.</p>
+<h2 id="how-token-usage-affected-estimated-cost">How token usage affected estimated cost</h2>
+<p>LongBench had complete usage records. Adding readers reduced Astra output from 6,210 to 5,099 tokens across 125 questions. Astra's uncached input rose by 102,816 tokens. At the study rates, the Astra portion rose from $95.53 to $96.30. The readers added $3.88, bringing the total to $100.19. We rounded each amount independently.</p>
+<p>On OOLONG, 31 Astra sessions across 13 questions expired without terminal usage. We cannot estimate a complete cost comparison for all 352 questions. As a separate exploratory check, we compared the <strong>same 339 questions where all five workflows finished</strong>.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th style="text-align: right;">Mean score</th>
+<th style="text-align: right;">Full credit</th>
+<th style="text-align: right;">Median seconds</th>
+<th style="text-align: right;">Astra cost</th>
+<th style="text-align: right;">Flash cost</th>
+<th style="text-align: right;">Total per full credit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Astra alone</td>
+<td style="text-align: right;">86.62</td>
+<td style="text-align: right;">275</td>
+<td style="text-align: right;">43.3</td>
+<td style="text-align: right;">$314.37</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$1.14</td>
+</tr>
+<tr>
+<td>Flash alone</td>
+<td style="text-align: right;">76.15</td>
+<td style="text-align: right;">242</td>
+<td style="text-align: right;">61.8</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$22.27</td>
+<td style="text-align: right;">$0.092</td>
+</tr>
+<tr>
+<td>Astra + readers</td>
+<td style="text-align: right;">86.24</td>
+<td style="text-align: right;">275</td>
+<td style="text-align: right;">76.0</td>
+<td style="text-align: right;">$310.96</td>
+<td style="text-align: right;">$18.40</td>
+<td style="text-align: right;">$1.20</td>
+</tr>
+<tr>
+<td>Astra + reasoning workers</td>
+<td style="text-align: right;">87.63</td>
+<td style="text-align: right;">282</td>
+<td style="text-align: right;">102.7</td>
+<td style="text-align: right;">$308.38</td>
+<td style="text-align: right;">$26.35</td>
+<td style="text-align: right;">$1.19</td>
+</tr>
+<tr>
+<td>Astra + review</td>
+<td style="text-align: right;">87.17</td>
+<td style="text-align: right;">277</td>
+<td style="text-align: right;">81.6</td>
+<td style="text-align: right;">$623.58</td>
+<td style="text-align: right;">$0</td>
+<td style="text-align: right;">$2.25</td>
+</tr>
+</tbody>
+</table></div>
+<p>On this subset, readers reduced Astra output tokens by 12.7%, from 1,286,023 to 1,122,142. They saved $3.41 in Astra usage and added $18.40 in Flash usage. Total equivalent cost rose 4.8%. Excluding timeouts also changes the quality comparison. Reasoning workers scored 1.01 points above Astra on these questions and 0.52 below on the full sample. Excluding questions on which any workflow timed out can change the ranking. The full sample remains the registered comparison.</p>
+<h2 id="what-the-study-tested">What the study tested</h2>
+<p>The <a href="https://huggingface.co/datasets/oolongbench/oolong-synth/tree/81d2f8d9349f6ff329d695f9be494051e9f05cb9">OOLONG-Synth</a> pilot used three questions from each of 16 nominal 128K contexts. Its primary comparison was reasoning workers versus readers. The exploratory reader advantage over Astra alone was 5.63 points. We then privately preregistered that comparison on the remaining 22 questions per context. The holdout was defined by question and context together. Twenty-five confirmation questions repeated pilot wording on different evidence. No question and context pair repeated. All 16 source contexts appeared in the pilot.</p>
+<p>Replication required a gain of at least three points, a positive lower confidence bound, no loss in full-credit rate and lower cost per full credit. The OOLONG interval excludes a gain of that size. The LongBench interval still allows one. We drew 20,000 paired bootstrap samples with seed 631218, resampling whole contexts and retaining every workflow together. OOLONG has only 16 such clusters across eight dataset families. Related contexts can share patterns. The intervals describe uncertainty under this sampling scheme and cannot establish how the results would transfer to unrelated domains. The registered testing order left transfer and equal spending descriptive after replication failed.</p>
+<p>We used all 125 Multi-Document QA items from <a href="https://huggingface.co/datasets/THUDM/LongBench-v2/tree/2b48e494f2c7a2f0af81aae178e05c7e1dde0fe9">LongBench v2</a>. Codex CLI 0.172.0 limited the entire prompt to 1,048,576 characters. Before scoring we set a lower cap of 1,000,000 characters for source text to leave room for instructions and reports. Seventeen source texts exceeded the study cap, of which 14 exceeded the CLI limit. We retained the first and last 500,000 characters of all 17 across every workflow. The three that exceeded only the study cap would have fit with the recorded reports. This adaptation limits comparisons with official benchmark results. On the 108 uncut items the reader difference was −2.78 points. The <a href="https://github.com/THUDM/LongBench/blob/2e00731f8d0bff23dc4325161044d0ed8af94c1e/pred.py#L54-L68">answer extractor</a> found no choice in 24 responses. All rejected the choices or said the evidence was insufficient, so they scored zero.</p>
+<h2 id="exploratory-findings-from-the-traces">Exploratory findings from the traces</h2>
+<p>We selected these diagnostics after examining the results. They describe observed disagreements and cannot identify how a lead used the reports.</p>
+<p>Numeric tasks involved finding, classifying and aggregating records. They accounted for 47 of 58 OOLONG score changes with readers. The mean difference was −4.72 points on 96 numeric questions and −0.39 on the other 256. All five Astra-alone timeouts also occurred with readers. Four additional reader-assisted timeouts accounted for 3.25 of the 5.53 net credits lost.</p>
+<p>In the separate reasoning condition, 26 of 29 direct label-count questions yielded two explicit, machine-readable counts. The two counts summed to the key once. The lead reached the key on four items with an incorrect sum. These observations cannot distinguish classification errors, arithmetic mistakes and independent recomputation.</p>
+<p>An exploratory substitution calculation used Flash on 77 questions explicitly requesting a label and Astra elsewhere. Flash answered 72 of those correctly and Astra 73. Reusing the recorded answers would reduce Astra calls by 21.9% and lower the overall mean by 0.28 points. We chose the rule after seeing outcomes. This estimate cannot establish performance on fresh questions.</p>
+<h2 id="measurement-details">Measurement details</h2>
+<p>We recorded 2,385 outcomes from 4,293 sessions. The four initial workflows ran in randomized sequences within questions. Reviews ran separately, including five with an empty draft following a timeout. Each of the first four workflows had a 600-second deadline, including any parallel work. The review pass had its own 600 seconds. Timeouts scored zero.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th style="text-align: right;">First Astra pass, median / p95 seconds</th>
+<th style="text-align: right;">Review pass alone, median / p95 seconds</th>
+<th style="text-align: right;">Sum per question, median / p95 seconds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OOLONG-Synth</td>
+<td style="text-align: right;">45.6 / 360.6</td>
+<td style="text-align: right;">42.1 / 377.6</td>
+<td style="text-align: right;">83.2 / 699.2</td>
+</tr>
+<tr>
+<td>Adapted LongBench v2</td>
+<td style="text-align: right;">7.0 / 12.2</td>
+<td style="text-align: right;">7.5 / 11.5</td>
+<td style="text-align: right;">14.4 / 22.8</td>
+</tr>
+</tbody>
+</table></div>
+<p>We timed the two passes in separate phases. The last column estimates total work time by adding the two durations for each question before computing percentiles. It excludes the gap between phases. A two-pass total can therefore exceed 600 seconds. Review costs include both passes.</p>
+<p>The study allowed two concurrent questions on OOLONG and four on LongBench and review. We recorded the concurrency change during OOLONG, before either of the four-question phases began. Other workloads used the dedicated eight-B200 Flash deployment. OOLONG telemetry reached 110 simultaneous Flash requests while this study could issue at most four. We saw queues in 947 of 17,208 OOLONG samples, six of 261 LongBench samples and 102 of 1,790 review-phase samples. The longest telemetry gap was 325 seconds on OOLONG. No subscription-limit hold was recorded. The three phases completed 58.7, 1,381.5 and 191.8 trials per hour respectively, including timeouts. Their workloads and concurrency differed. These rates and timings cannot isolate a speed effect or measure sustained throughput for any one workflow.</p>
+<p>Astra ran through a ChatGPT subscription. Dollar amounts are API-equivalent estimates at fixed study assumptions per million uncached input, cached input and output tokens. We used $8, $0.40 and $40 for Astra plus $2 per million reported cache writes, and $0.30, $0.006 and $1.20 for Flash. Output includes reasoning. Actual subscription fees, GPU costs and marginal savings depend on the deployment. The <a href="https://github.com/stewtong/tf-fanout/blob/main/benchmarks/long-context/tradeoffs.csv">aggregate token counts</a> and <a href="tradeoffs.html">interactive comparison</a> support other price assumptions.</p>
+<p>In the aggregate CSV, each row represents a standalone workflow. Review includes the initial Astra call. The 339-question subset overlaps the full sample. Summing rows would double count usage. Where <code>missing_usage</code> is positive, token fields and <code>known_usd</code> cover only observed usage, and complete per-question and per-credit costs are blank. Zero reported Astra writes means the calculation adds no write charge. The table reports final-stage timeouts separately from missing usage across all stages.</p>
+<h2 id="reproducing-the-comparisons">Reproducing the comparisons</h2>
+<p>The <a href="https://github.com/stewtong/tf-fanout/blob/main/benchmarks/long-context/README.md">replication guide</a> describes the <a href="https://github.com/stewtong/tf-fanout/blob/main/benchmarks/long-context/questions.csv">coded question-level outcomes</a>, <a href="https://github.com/stewtong/tf-fanout/blob/main/benchmarks/long-context/pilot.csv">pilot scores</a> and <a href="https://github.com/stewtong/tf-fanout/blob/main/benchmarks/long-context/analyze.py">offline Python analysis</a>. It distinguishes calculations readers can reproduce from scoring and trace checks that require the original private records.</p>
+</main><footer><nav><a href="tradeoffs.html">Try your token prices</a><a href="tradeoffs.pdf">Two-page PDF</a><a href="long-context-tradeoffs.zip">Download study ZIP</a><a href="https://github.com/stewtong/tf-fanout/tree/main/benchmarks/long-context">Data and code</a></nav></footer></body></html>
