@@ -171,6 +171,8 @@ Each coordinator scored 36/36 across six solo batches of long logs in each exper
 
 **Repository questions.** On 55 matched [SWE Atlas questions](benchmarks/atlas/README.md), Astra gave nine complete answers alone and seven with two DeepSeek readers. Average coverage of required facts rose from 67.09% to 71.65%. I’d keep Astra on its own for this workload. The study used a separate research harness. The accompanying analysis runs offline.
 
+**Long-context questions.** With two DeepSeek readers, Astra’s mean score changed from 85.48 to 83.91 on 352 OOLONG-Synth questions. The paired 95% interval for the change included zero. The [study](benchmarks/long-context/publication.md) compares five workflows on OOLONG and adapted LongBench v2 using a separate research harness. [Try your own token prices](https://stewtong.github.io/tf-fanout/long-context/tradeoffs.html) or [reproduce the results offline](benchmarks/long-context/README.md).
+
 ### Choosing a worker limit
 
 I’d time a few batches on your own files before raising the worker limit. On December 17, 2026, I tested limits of 4, 8, 12, 16 and 24 workers with DeepSeek V4.1 Flash 1017 on a shared Token Factory endpoint. I ran three batches per limit, each with 24 synthetic four-line ledgers. To pass, a worker had to return the right sum and quote both `POSTED` rows.

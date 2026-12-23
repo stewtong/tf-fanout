@@ -1,0 +1,869 @@
+{
+  "L": {
+    "paired": {
+      "B-A": {
+        "ci95": [
+          -13.6,
+          0.8
+        ],
+        "estimate": -6.4,
+        "full_gain_loss_tie": [
+          6,
+          14,
+          105
+        ]
+      },
+      "C expected reviews": 6.087044528242736,
+      "C infeasible draw fraction": 0,
+      "C matched USD": 100.1870202,
+      "C matched accuracy": {
+        "ci95": [
+          54.577543765589105,
+          71.91921198695759
+        ],
+        "estimate": 63.238957084980754
+      },
+      "C minus matched": {
+        "ci95": [
+          -8.03733660310286,
+          3.1273194732841465
+        ],
+        "estimate": -2.4389570849807534
+      },
+      "C review fraction": {
+        "ci95": [
+          0.04553324586763018,
+          0.05325260350682128
+        ],
+        "estimate": 0.04869635622594189
+      },
+      "C-A": {
+        "ci95": [
+          -8.0,
+          3.2
+        ],
+        "estimate": -2.4,
+        "full_gain_loss_tie": [
+          5,
+          8,
+          112
+        ]
+      },
+      "C-A leave one context out": [
+        -3.225806451612903,
+        -1.6129032258064515
+      ],
+      "C/A cost per full credit": {
+        "ci95": [
+          0.9946099846108937,
+          1.1983410243835604
+        ],
+        "estimate": 1.090165351983894
+      },
+      "D expected reviews": 5.510429023502157,
+      "D infeasible draw fraction": 0,
+      "D matched USD": 99.7457186,
+      "D matched accuracy": {
+        "ci95": [
+          54.54958382406687,
+          71.92512173208122
+        ],
+        "estimate": 63.235266745750415
+      },
+      "D minus matched": {
+        "ci95": [
+          -8.76386109892296,
+          3.894869340880917
+        ],
+        "estimate": -2.435266745750414
+      },
+      "D review fraction": {
+        "ci95": [
+          0.041847531482881645,
+          0.046610007360251865
+        ],
+        "estimate": 0.04408343218801725
+      },
+      "D-A": {
+        "ci95": [
+          -8.8,
+          4.0
+        ],
+        "estimate": -2.4,
+        "full_gain_loss_tie": [
+          6,
+          9,
+          110
+        ]
+      },
+      "D-C": {
+        "ci95": [
+          -5.6,
+          5.6
+        ],
+        "estimate": 0.0,
+        "full_gain_loss_tie": [
+          7,
+          7,
+          111
+        ]
+      },
+      "E-A": {
+        "ci95": [
+          -1.6,
+          4.0
+        ],
+        "estimate": 0.8,
+        "full_gain_loss_tie": [
+          2,
+          1,
+          122
+        ]
+      },
+      "clusters": 125,
+      "equal spending": "estimated"
+    },
+    "review_pass_median_p95_s": [
+      7.477667,
+      11.529247
+    ],
+    "workflows": {
+      "A": {
+        "astra_cached": 1144064,
+        "astra_calls": 125,
+        "astra_output": 6210,
+        "astra_uncached": 11852799,
+        "astra_usd": 95.5284176,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 0,
+        "flash_output": 0,
+        "flash_uncached": 0,
+        "flash_usd": 0.0,
+        "flash_writes": 0,
+        "full_credit": 79,
+        "known_usd": 95.5284176,
+        "median_s": 6.973632,
+        "missing_usage": 0,
+        "p95_s": 12.198148,
+        "questions": 125,
+        "score": 63.2,
+        "usd_per_full": 1.209220475949367,
+        "usd_per_question": 0.7642273408
+      },
+      "B": {
+        "astra_cached": 0,
+        "astra_calls": 0,
+        "astra_output": 0,
+        "astra_uncached": 0,
+        "astra_usd": 0.0,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 125,
+        "flash_output": 98103,
+        "flash_uncached": 11823693,
+        "flash_usd": 3.6648315,
+        "flash_writes": 11816192,
+        "full_credit": 71,
+        "known_usd": 3.6648315,
+        "median_s": 3.355992,
+        "missing_usage": 0,
+        "p95_s": 9.853767,
+        "questions": 125,
+        "score": 56.8,
+        "usd_per_full": 0.05161734507042254,
+        "usd_per_question": 0.029318652
+      },
+      "C": {
+        "astra_cached": 1134976,
+        "astra_calls": 125,
+        "astra_output": 5099,
+        "astra_uncached": 11955615,
+        "astra_usd": 96.3028704,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 250,
+        "flash_output": 260760,
+        "flash_uncached": 11904126,
+        "flash_usd": 3.8841498,
+        "flash_writes": 11887872,
+        "full_credit": 76,
+        "known_usd": 100.1870202,
+        "median_s": 11.925025,
+        "missing_usage": 0,
+        "p95_s": 18.397203,
+        "questions": 125,
+        "score": 60.8,
+        "usd_per_full": 1.3182502657894737,
+        "usd_per_question": 0.8014961616
+      },
+      "D": {
+        "astra_cached": 1144832,
+        "astra_calls": 125,
+        "astra_output": 4578,
+        "astra_uncached": 11898129,
+        "astra_usd": 95.8260848,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 250,
+        "flash_output": 290205,
+        "flash_uncached": 11904626,
+        "flash_usd": 3.9196337999999997,
+        "flash_writes": 11888512,
+        "full_credit": 76,
+        "known_usd": 99.7457186,
+        "median_s": 12.559014,
+        "missing_usage": 0,
+        "p95_s": 20.919691,
+        "questions": 125,
+        "score": 60.8,
+        "usd_per_full": 1.3124436657894738,
+        "usd_per_question": 0.7979657488
+      },
+      "E": {
+        "astra_cached": 2272256,
+        "astra_calls": 250,
+        "astra_output": 11731,
+        "astra_uncached": 23727078,
+        "astra_usd": 191.1947664,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 0,
+        "flash_output": 0,
+        "flash_uncached": 0,
+        "flash_usd": 0.0,
+        "flash_writes": 0,
+        "full_credit": 80,
+        "known_usd": 191.1947664,
+        "median_s": 14.440432999999999,
+        "missing_usage": 0,
+        "p95_s": 22.810782,
+        "questions": 125,
+        "score": 64.0,
+        "usd_per_full": 2.38993458,
+        "usd_per_question": 1.5295581312
+      }
+    }
+  },
+  "O": {
+    "paired": {
+      "B-A": {
+        "ci95": [
+          -13.324863037890161,
+          -7.455680959726572
+        ],
+        "estimate": -10.356394204251597,
+        "full_gain_loss_tie": [
+          9,
+          45,
+          298
+        ]
+      },
+      "C-A": {
+        "ci95": [
+          -4.164005762573679,
+          1.1391430023011653
+        ],
+        "estimate": -1.5722321648977748,
+        "full_gain_loss_tie": [
+          11,
+          13,
+          328
+        ]
+      },
+      "C-A leave one context out": [
+        -2.3268758475080284,
+        -0.9982491404158474
+      ],
+      "D-A": {
+        "ci95": [
+          -2.45479526858214,
+          1.5869149435823262
+        ],
+        "estimate": -0.5179491891304783,
+        "full_gain_loss_tie": [
+          17,
+          13,
+          322
+        ]
+      },
+      "D-C": {
+        "ci95": [
+          -1.2027249783100658,
+          2.86434606922391
+        ],
+        "estimate": 1.0542829757672967,
+        "full_gain_loss_tie": [
+          14,
+          8,
+          330
+        ]
+      },
+      "E-A": {
+        "ci95": [
+          -1.877963586795417,
+          1.6738519607393214
+        ],
+        "estimate": -0.09013095614884231,
+        "full_gain_loss_tie": [
+          9,
+          9,
+          334
+        ]
+      },
+      "clusters": 16,
+      "equal spending": "unknown due to missing usage"
+    },
+    "review_pass_median_p95_s": [
+      42.075385499999996,
+      377.645357
+    ],
+    "workflows": {
+      "A": {
+        "astra_cached": 3114112,
+        "astra_calls": 352,
+        "astra_output": 1472766,
+        "astra_uncached": 33502905,
+        "astra_usd": 328.1795248,
+        "astra_writes": 0,
+        "final_stage_timeouts": 5,
+        "flash_cached": 0,
+        "flash_calls": 0,
+        "flash_output": 0,
+        "flash_uncached": 0,
+        "flash_usd": 0.0,
+        "flash_writes": 0,
+        "full_credit": 280,
+        "known_usd": 328.1795248,
+        "median_s": 45.615300500000004,
+        "missing_usage": 5,
+        "p95_s": 360.630283,
+        "questions": 352,
+        "score": 85.48269470377987,
+        "usd_per_full": null,
+        "usd_per_question": null
+      },
+      "B": {
+        "astra_cached": 0,
+        "astra_calls": 0,
+        "astra_output": 0,
+        "astra_uncached": 0,
+        "astra_usd": 0.0,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 352,
+        "flash_output": 11347979,
+        "flash_uncached": 33986613,
+        "flash_usd": 23.813558699999998,
+        "flash_writes": 33964672,
+        "full_credit": 244,
+        "known_usd": 23.813558699999998,
+        "median_s": 63.080179,
+        "missing_usage": 0,
+        "p95_s": 264.526816,
+        "questions": 352,
+        "score": 75.12630049952827,
+        "usd_per_full": 0.09759655204918032,
+        "usd_per_question": 0.06765215539772727
+      },
+      "C": {
+        "astra_cached": 2968064,
+        "astra_calls": 352,
+        "astra_output": 1176772,
+        "astra_uncached": 33504602,
+        "astra_usd": 316.2949216,
+        "astra_writes": 0,
+        "final_stage_timeouts": 9,
+        "flash_cached": 0,
+        "flash_calls": 704,
+        "flash_output": 8026165,
+        "flash_uncached": 34190136,
+        "flash_usd": 19.8884388,
+        "flash_writes": 34141696,
+        "full_credit": 278,
+        "known_usd": 336.1833604,
+        "median_s": 79.402252,
+        "missing_usage": 9,
+        "p95_s": 466.219266,
+        "questions": 352,
+        "score": 83.91046253888209,
+        "usd_per_full": null,
+        "usd_per_question": null
+      },
+      "D": {
+        "astra_cached": 2941952,
+        "astra_calls": 352,
+        "astra_output": 1141247,
+        "astra_uncached": 33086945,
+        "astra_usd": 311.5222208,
+        "astra_writes": 0,
+        "final_stage_timeouts": 11,
+        "flash_cached": 0,
+        "flash_calls": 704,
+        "flash_output": 14993315,
+        "flash_uncached": 34194360,
+        "flash_usd": 28.250286,
+        "flash_writes": 34147840,
+        "full_credit": 284,
+        "known_usd": 339.7725068,
+        "median_s": 110.79038800000001,
+        "missing_usage": 11,
+        "p95_s": 465.955955,
+        "questions": 352,
+        "score": 84.96474551464938,
+        "usd_per_full": null,
+        "usd_per_question": null
+      },
+      "E": {
+        "astra_cached": 6208768,
+        "astra_calls": 704,
+        "astra_output": 2742327,
+        "astra_uncached": 66931116,
+        "astra_usd": 647.6255152,
+        "astra_writes": 0,
+        "final_stage_timeouts": 6,
+        "flash_cached": 0,
+        "flash_calls": 0,
+        "flash_output": 0,
+        "flash_uncached": 0,
+        "flash_usd": 0.0,
+        "flash_writes": 0,
+        "full_credit": 280,
+        "known_usd": 647.6255152,
+        "median_s": 83.2435155,
+        "missing_usage": 11,
+        "p95_s": 699.2132939999999,
+        "questions": 352,
+        "score": 85.39256374763102,
+        "usd_per_full": null,
+        "usd_per_question": null
+      }
+    }
+  },
+  "complete_O": {
+    "review_pass_median_p95_s": [
+      39.953492,
+      282.429997
+    ],
+    "workflows": {
+      "A": {
+        "astra_cached": 3044480,
+        "astra_calls": 339,
+        "astra_output": 1286023,
+        "astra_uncached": 32714165,
+        "astra_usd": 314.372032,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 0,
+        "flash_output": 0,
+        "flash_uncached": 0,
+        "flash_usd": 0.0,
+        "flash_writes": 0,
+        "full_credit": 275,
+        "known_usd": 314.372032,
+        "median_s": 43.269373,
+        "missing_usage": 0,
+        "p95_s": 308.745736,
+        "questions": 339,
+        "score": 86.62214907295137,
+        "usd_per_full": 1.1431710254545455,
+        "usd_per_question": 0.9273511268436578
+      },
+      "B": {
+        "astra_cached": 0,
+        "astra_calls": 0,
+        "astra_output": 0,
+        "astra_uncached": 0,
+        "astra_usd": 0.0,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 339,
+        "flash_output": 10375943,
+        "flash_uncached": 32730506,
+        "flash_usd": 22.2702834,
+        "flash_writes": 32709632,
+        "full_credit": 242,
+        "known_usd": 22.2702834,
+        "median_s": 61.839472,
+        "missing_usage": 0,
+        "p95_s": 246.54064,
+        "questions": 339,
+        "score": 76.15159127564795,
+        "usd_per_full": 0.09202596446280992,
+        "usd_per_question": 0.06569405132743363
+      },
+      "C": {
+        "astra_cached": 2933248,
+        "astra_calls": 339,
+        "astra_output": 1122142,
+        "astra_uncached": 33112563,
+        "astra_usd": 310.9594832,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 678,
+        "flash_output": 7098781,
+        "flash_uncached": 32926703,
+        "flash_usd": 18.3965481,
+        "flash_writes": 32880128,
+        "full_credit": 275,
+        "known_usd": 329.3560313,
+        "median_s": 76.002864,
+        "missing_usage": 0,
+        "p95_s": 366.540073,
+        "questions": 339,
+        "score": 86.24331213476843,
+        "usd_per_full": 1.1976582956363635,
+        "usd_per_question": 0.9715517147492625
+      },
+      "D": {
+        "astra_cached": 2924544,
+        "astra_calls": 339,
+        "astra_output": 1099966,
+        "astra_uncached": 32901819,
+        "astra_usd": 308.3830096,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 678,
+        "flash_output": 13723545,
+        "flash_uncached": 32930771,
+        "flash_usd": 26.3474853,
+        "flash_writes": 32886144,
+        "full_credit": 282,
+        "known_usd": 334.7304949,
+        "median_s": 102.695657,
+        "missing_usage": 0,
+        "p95_s": 400.238409,
+        "questions": 339,
+        "score": 87.63301009190732,
+        "usd_per_full": 1.1869875705673758,
+        "usd_per_question": 0.9874055896755162
+      },
+      "E": {
+        "astra_cached": 6086912,
+        "astra_calls": 678,
+        "astra_output": 2439512,
+        "astra_uncached": 65445036,
+        "astra_usd": 623.5755328,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 0,
+        "flash_output": 0,
+        "flash_uncached": 0,
+        "flash_usd": 0.0,
+        "flash_writes": 0,
+        "full_credit": 277,
+        "known_usd": 623.5755328,
+        "median_s": 81.64145500000001,
+        "missing_usage": 0,
+        "p95_s": 603.037514,
+        "questions": 339,
+        "score": 87.17384200343987,
+        "usd_per_full": 2.25117520866426,
+        "usd_per_question": 1.8394558489675517
+      }
+    }
+  },
+  "diagnostics": {
+    "all": {
+      "changed": 58,
+      "credits": -5.534257220440189,
+      "n": 352,
+      "points": -1.572232164897781
+    },
+    "families": 8,
+    "label substitution": {
+      "astra": 73.0,
+      "delta": -0.2840909090909091,
+      "flash": 72.0,
+      "fraction": 0.21875,
+      "n": 77
+    },
+    "no choice": 24,
+    "numeric": {
+      "changed": 47,
+      "credits": -4.534257220440189,
+      "n": 96,
+      "points": -4.723184604625197
+    },
+    "observed USD counted once": 1742.1872778,
+    "other": {
+      "changed": 11,
+      "credits": -1.0,
+      "n": 256,
+      "points": -0.390625
+    },
+    "over CLI limit": 14,
+    "pilot C-A": 5.629813947998466,
+    "reader timeout only": {
+      "changed": 4,
+      "credits": -3.25,
+      "n": 4,
+      "points": -81.25
+    },
+    "repeated wording": 25,
+    "sessions": 4293,
+    "timeouts": 31
+  },
+  "uncut_L": {
+    "paired": {
+      "B-A": {
+        "ci95": [
+          -15.74074074074074,
+          -0.9259259259259259
+        ],
+        "estimate": -8.333333333333334,
+        "full_gain_loss_tie": [
+          5,
+          14,
+          89
+        ]
+      },
+      "C expected reviews": 5.71156238669109,
+      "C infeasible draw fraction": 0,
+      "C matched USD": 67.6241522,
+      "C matched accuracy": {
+        "ci95": [
+          57.50761667735639,
+          75.1026948570842
+        ],
+        "estimate": 66.71563410825352
+      },
+      "C minus matched": {
+        "ci95": [
+          -9.25925925925926,
+          3.6093643103957413
+        ],
+        "estimate": -2.8267452193646356
+      },
+      "C review fraction": {
+        "ci95": [
+          0.04912471430381631,
+          0.05930211227595899
+        ],
+        "estimate": 0.05288483691380638
+      },
+      "C-A": {
+        "ci95": [
+          -9.25925925925926,
+          3.7037037037037037
+        ],
+        "estimate": -2.7777777777777777,
+        "full_gain_loss_tie": [
+          5,
+          8,
+          95
+        ]
+      },
+      "C-A leave one context out": [
+        -3.7383177570093458,
+        -1.8691588785046729
+      ],
+      "C/A cost per full credit": {
+        "ci95": [
+          0.9946774081161796,
+          1.2171812039796024
+        ],
+        "estimate": 1.0988297547946706
+      },
+      "D expected reviews": 5.0319192987409105,
+      "D infeasible draw fraction": 0,
+      "D matched USD": 67.2188054,
+      "D matched accuracy": {
+        "ci95": [
+          57.49381466364695,
+          75.09177434751317
+        ],
+        "estimate": 66.70980726422103
+      },
+      "D minus matched": {
+        "ci95": [
+          -10.054990932321509,
+          4.461184727058305
+        ],
+        "estimate": -2.8209183753321407
+      },
+      "D review fraction": {
+        "ci95": [
+          0.04439080465375567,
+          0.04968817656050519
+        ],
+        "estimate": 0.046591845358712136
+      },
+      "D-A": {
+        "ci95": [
+          -10.185185185185185,
+          4.62962962962963
+        ],
+        "estimate": -2.7777777777777777,
+        "full_gain_loss_tie": [
+          6,
+          9,
+          93
+        ]
+      },
+      "D-C": {
+        "ci95": [
+          -6.481481481481482,
+          6.481481481481482
+        ],
+        "estimate": 0.0,
+        "full_gain_loss_tie": [
+          7,
+          7,
+          94
+        ]
+      },
+      "E-A": {
+        "ci95": [
+          -1.8518518518518519,
+          4.62962962962963
+        ],
+        "estimate": 0.9259259259259259,
+        "full_gain_loss_tie": [
+          2,
+          1,
+          105
+        ]
+      },
+      "clusters": 108,
+      "equal spending": "estimated"
+    },
+    "review_pass_median_p95_s": [
+      7.129761,
+      11.529247
+    ],
+    "workflows": {
+      "A": {
+        "astra_cached": 1004800,
+        "astra_calls": 108,
+        "astra_output": 5461,
+        "astra_uncached": 7949669,
+        "astra_usd": 64.217712,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 0,
+        "flash_output": 0,
+        "flash_uncached": 0,
+        "flash_usd": 0.0,
+        "flash_writes": 0,
+        "full_credit": 72,
+        "known_usd": 64.217712,
+        "median_s": 6.7433445,
+        "missing_usage": 0,
+        "p95_s": 12.198148,
+        "questions": 108,
+        "score": 66.66666666666666,
+        "usd_per_full": 0.8919126666666668,
+        "usd_per_question": 0.5946084444444445
+      },
+      "B": {
+        "astra_cached": 0,
+        "astra_calls": 0,
+        "astra_output": 0,
+        "astra_uncached": 0,
+        "astra_usd": 0.0,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 108,
+        "flash_output": 80811,
+        "flash_uncached": 7920556,
+        "flash_usd": 2.47314,
+        "flash_writes": 7914112,
+        "full_credit": 63,
+        "known_usd": 2.47314,
+        "median_s": 2.930535,
+        "missing_usage": 0,
+        "p95_s": 8.858996,
+        "questions": 108,
+        "score": 58.333333333333336,
+        "usd_per_full": 0.03925619047619047,
+        "usd_per_question": 0.022899444444444444
+      },
+      "C": {
+        "astra_cached": 987008,
+        "astra_calls": 108,
+        "astra_output": 4405,
+        "astra_uncached": 8048629,
+        "astra_usd": 64.96003520000001,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 216,
+        "flash_output": 222669,
+        "flash_uncached": 7989714,
+        "flash_usd": 2.664117,
+        "flash_writes": 7975808,
+        "full_credit": 69,
+        "known_usd": 67.6241522,
+        "median_s": 11.376975999999999,
+        "missing_usage": 0,
+        "p95_s": 17.791292,
+        "questions": 108,
+        "score": 63.888888888888886,
+        "usd_per_full": 0.9800601768115942,
+        "usd_per_question": 0.6261495574074074
+      },
+      "D": {
+        "astra_cached": 996864,
+        "astra_calls": 108,
+        "astra_output": 3845,
+        "astra_uncached": 7996998,
+        "astra_usd": 64.5285296,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 216,
+        "flash_output": 244360,
+        "flash_uncached": 7990146,
+        "flash_usd": 2.6902757999999998,
+        "flash_writes": 7976448,
+        "full_credit": 69,
+        "known_usd": 67.2188054,
+        "median_s": 11.886473500000001,
+        "missing_usage": 0,
+        "p95_s": 20.683652,
+        "questions": 108,
+        "score": 63.888888888888886,
+        "usd_per_full": 0.9741855855072463,
+        "usd_per_question": 0.6223963462962963
+      },
+      "E": {
+        "astra_cached": 1985024,
+        "astra_calls": 216,
+        "astra_output": 10151,
+        "astra_uncached": 15928760,
+        "astra_usd": 128.6301296,
+        "astra_writes": 0,
+        "final_stage_timeouts": 0,
+        "flash_cached": 0,
+        "flash_calls": 0,
+        "flash_output": 0,
+        "flash_uncached": 0,
+        "flash_usd": 0.0,
+        "flash_writes": 0,
+        "full_credit": 73,
+        "known_usd": 128.6301296,
+        "median_s": 13.9412505,
+        "missing_usage": 0,
+        "p95_s": 22.810782,
+        "questions": 108,
+        "score": 67.5925925925926,
+        "usd_per_full": 1.7620565698630137,
+        "usd_per_question": 1.1910197185185185
+      }
+    }
+  }
+}

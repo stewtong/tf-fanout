@@ -34,3 +34,8 @@ jobs:
       - run: python -m unittest discover -s benchmarks/atlas/shared -v
       - run: python -B benchmarks/atlas/analyze.py
       - run: python -B benchmarks/atlas/example.py
+      - name: Reproduce the long-context study
+        working-directory: benchmarks/long-context
+        run: |
+          shasum -a 256 -c SHA256SUMS
+          python -I -B analyze.py
