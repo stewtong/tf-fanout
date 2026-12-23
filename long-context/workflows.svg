@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="640" viewBox="0 0 700 640" role="img" aria-labelledby="title desc">
+<title id="title">Who reads the source and who answers?</title>
+<desc id="desc">Full input means all material supplied for that question, including any study cuts. Astra or Flash can answer alone. For evidence or reasoning, two Flash workers read different halves in parallel. Astra gets their reports and the full input. For review, a second Astra session checks the first pass against the full input, even if the draft is empty.</desc>
+<rect width="700" height="640" rx="16" fill="#f2f6f5"/>
+<g font-family="Arial, sans-serif" fill="#153348">
+<text x="83" y="35" font-size="21" font-weight="700" fill="#153348" text-anchor="middle">Workflow</text>
+<text x="300" y="35" font-size="21" font-weight="700" fill="#153348" text-anchor="middle">First pass</text>
+<text x="556" y="35" font-size="21" font-weight="700" fill="#153348" text-anchor="middle">Final answer</text>
+<path d="M16 52H684" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M16 150H684" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M16 248H684" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M16 389H684" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M16 530H684" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<text x="83" y="91" font-size="19" font-weight="700" fill="#526e78" text-anchor="middle">A</text>
+<text x="83" y="117" font-size="21" font-weight="700" fill="#153348" text-anchor="middle">Astra alone</text>
+<text x="301" y="108" font-size="21" font-weight="400" fill="#153348" text-anchor="middle">Full input</text>
+<path d="M378 101H431" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M427 95l10 6 -10 6Z" fill="#55717d"/>
+<rect x="442" y="69" width="231" height="64" rx="9" fill="#194560"/>
+<text x="557.5" y="108.0" font-size="20" font-weight="700" fill="white" text-anchor="middle">Astra answers</text>
+<text x="83" y="189" font-size="19" font-weight="700" fill="#526e78" text-anchor="middle">B</text>
+<text x="83" y="215" font-size="21" font-weight="700" fill="#153348" text-anchor="middle">Flash alone</text>
+<text x="301" y="206" font-size="21" font-weight="400" fill="#153348" text-anchor="middle">Full input</text>
+<path d="M378 199H431" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M427 193l10 6 -10 6Z" fill="#55717d"/>
+<rect x="442" y="167" width="231" height="64" rx="9" fill="#006d60"/>
+<text x="557.5" y="206.0" font-size="20" font-weight="700" fill="white" text-anchor="middle">Flash answers</text>
+<text x="83" y="308" font-size="19" font-weight="700" fill="#526e78" text-anchor="middle">C</text>
+<text x="83" y="334" font-size="21" font-weight="700" fill="#153348" text-anchor="middle">Readers</text>
+<rect x="166" y="262" width="239" height="50" rx="9" fill="#006d60"/>
+<text x="285.5" y="294.0" font-size="20" font-weight="700" fill="white" text-anchor="middle">Flash · first half</text>
+<path d="M405 287H421V318" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<rect x="166" y="324" width="239" height="50" rx="9" fill="#006d60"/>
+<text x="285.5" y="356.0" font-size="20" font-weight="700" fill="white" text-anchor="middle">Flash · second half</text>
+<path d="M405 349H421V318" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M421 318H433" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M429 312l10 6 -10 6Z" fill="#55717d"/>
+<rect x="442" y="272" width="231" height="92" rx="9" fill="#194560"/>
+<text x="557.5" y="314.0" font-size="20" font-weight="700" fill="white" text-anchor="middle">Astra · full input</text>
+<text x="557.5" y="337.0" font-size="18" font-weight="400" fill="white" text-anchor="middle">+ both reports</text>
+<text x="83" y="449" font-size="19" font-weight="700" fill="#526e78" text-anchor="middle">D</text>
+<text x="83" y="475" font-size="21" font-weight="700" fill="#153348" text-anchor="middle">Reasoning</text>
+<rect x="166" y="403" width="239" height="50" rx="9" fill="#006d60"/>
+<text x="285.5" y="435.0" font-size="20" font-weight="700" fill="white" text-anchor="middle">Flash · first half</text>
+<path d="M405 428H421V459" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<rect x="166" y="465" width="239" height="50" rx="9" fill="#006d60"/>
+<text x="285.5" y="497.0" font-size="20" font-weight="700" fill="white" text-anchor="middle">Flash · second half</text>
+<path d="M405 490H421V459" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M421 459H433" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M429 453l10 6 -10 6Z" fill="#55717d"/>
+<rect x="442" y="413" width="231" height="92" rx="9" fill="#194560"/>
+<text x="557.5" y="455.0" font-size="20" font-weight="700" fill="white" text-anchor="middle">Astra · full input</text>
+<text x="557.5" y="478.0" font-size="18" font-weight="400" fill="white" text-anchor="middle">+ partial answers</text>
+<text x="83" y="575" font-size="19" font-weight="700" fill="#526e78" text-anchor="middle">E</text>
+<text x="83" y="601" font-size="21" font-weight="700" fill="#153348" text-anchor="middle">Review</text>
+<rect x="166" y="550" width="239" height="70" rx="9" fill="#194560"/>
+<text x="285.5" y="581.0" font-size="20" font-weight="700" fill="white" text-anchor="middle">Astra · full input</text>
+<text x="285.5" y="604.0" font-size="18" font-weight="400" fill="white" text-anchor="middle">First answer</text>
+<path d="M405 585H433" fill="none" stroke="#55717d" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M429 579l10 6 -10 6Z" fill="#55717d"/>
+<rect x="442" y="550" width="231" height="70" rx="9" fill="#194560"/>
+<text x="557.5" y="581.0" font-size="20" font-weight="700" fill="white" text-anchor="middle">Astra · full input</text>
+<text x="557.5" y="604.0" font-size="18" font-weight="400" fill="white" text-anchor="middle">+ first answer if any</text>
+</g></svg>
