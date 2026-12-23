@@ -1,11 +1,15 @@
 ---
 name: tf-fanout
-description: Use when the user requests tf-fanout to read files in parallel, propose patches or run named local checks. Keep the current model as coordinator.
+description: Use only if the user names tf-fanout or the project's AGENTS.md or CLAUDE.md explicitly enables tf-fanout previews. Otherwise skip this skill, even for parallel reading. Automatic selection permits read previews only. Explicit requests can also propose patches or run named local checks.
 ---
 
 # Coordinate a batch or check a proposal
 
+Check the request and active project instructions first. If the user asks to work alone, skip this skill. If the user did not request tf-fanout and the project has no explicit tf-fanout rule, return to the main task without using the CLI. Permission to share files alone does not enable this skill.
+
 Use the installed `tf-fanout` command in the trusted project root. Only reads and proposals need a route configuration. For those batches, read the file named by `--config` or use `tf-fanout.toml` in that directory. Report any missing prerequisites. Never print credentials.
+
+For automatic selection, only suggest substantial, verifiable extraction from multiple known, independent files cleared for worker use. Decide before reading their contents. Handle a single file, simple commands, dependent analysis and final decisions yourself. Use only the read workflow through the preview in step 4. Stop there until the user approves the batch. Automatic selection never authorizes proposals or local checks.
 
 For an explicit local check, skip the batch steps. Use the installed `tf-fanout execute --manifest PATH --check NAME [--proposal NAME.checks.json] FILE...` only with a trusted external manifest and script chosen by the user on a supported Mac. Pass the original job files in order and the full path to the reviewed checks file. Omit `--proposal` for a clean snapshot. Never substitute a shell command or retry outside isolation. Report the tree digest, exit and output. Distinguish a failing check from missing execution evidence.
 

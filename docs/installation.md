@@ -67,6 +67,8 @@ If either job is on `HOLD`, [inspect its checks](reference.md#review-results-and
 
 ## Use Codex or Claude Code
 
+For [automatic selection](automatic-selection.md), use the [skill from main](https://github.com/stewtong/tf-fanout/blob/main/skills/tf-fanout/SKILL.md). The v0.4.1 tag predates that guidance. If you installed the tagged CLI, keep it and set `FANOUT_DIR` to a checkout of `main` before copying the skill below.
+
 The [skill](../skills/tf-fanout/SKILL.md) tells your current session how to split the work and check the answers. Install it in the demo project from the same shell. Pick the command for your agent. Skip the copy if you already have a skill named `tf-fanout` and check which version your agent discovers.
 
 For [Codex CLI](https://developers.openai.com/codex/skills/), run the following in `fanout-demo`.
@@ -104,6 +106,8 @@ Codex can filter API keys from the commands it runs, even when you exported the 
 On macOS, the Codex sandbox can block the memory check even when the preview succeeds. In our test, Codex needed approval for the live `tf-fanout` command to read host resource statistics and reach Token Factory. Keep the resource checks enabled. If the command already ran, inspect the run directory before authorizing any further work.
 
 For your own project, install the same skill there and supply a project `tf-fanout.toml` or specify `--config`. The CLI, the route configuration and the skill are separate. Updating the CLI leaves copied files unchanged. If your config lists model aliases without a backend, [add the backend and provider](reference.md#use-your-own-models) before running it.
+
+To let your agent suggest a preview without naming the skill, add the [optional project rule](automatic-selection.md#add-the-project-rule) to `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Explicit requests still work without the rule.
 
 ## Add a fallback model
 

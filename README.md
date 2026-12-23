@@ -13,9 +13,20 @@ On six long synthetic logs, GPT-6.3 Astra used [**70% fewer input tokens**](benc
 
 [Try two logs](#quickstart) · [Review a patch](#review-a-patch) · [Use your coding agent](#use-codex-or-claude-code) · [Choose a provider](docs/providers.md) · [Compare token use and time](#benchmarks)
 
-## How it works
+## When to use tf-fanout
 
 My rule of thumb is to delegate what’s cheaper for the frontier model to verify than to do itself.
+
+| Task | Who does the work |
+|---|---|
+| Identify which service failed in each of six long logs | Readers quote the failure and its cause. I check the evidence. |
+| Compare 20 experiment reports | Readers extract results and test conditions. I decide which results are comparable. |
+| Trace a setting across files that override each other | I keep the whole question with one model. |
+| Count lines or check a job’s status | I use a direct command. |
+
+You can [let Codex or Claude Code suggest a batch](docs/automatic-selection.md) without naming the skill in every prompt. The optional project rule stops at a preview. You decide whether to send the files.
+
+## How it works
 
 Say I’m changing a default timeout. I give each worker a different service’s files and ask which callers override it. tf-fanout checks the quotes. I use the frontier model to decide which callers might break.
 
